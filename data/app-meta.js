@@ -4,7 +4,7 @@ window.APP_META = {
   short: 'Personality',
   tagline: 'Feist · Theories of Personality',
   version: '1.0.0',
-  repo: 'Personality',
+  repo: 'personality',
   attribution: 'App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com'
 };
 

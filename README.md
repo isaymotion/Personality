@@ -2,7 +2,7 @@
 
 Chapter-by-chapter study companion for Feist, Feist & Roberts' Theories of Personality (10th ed.) — summaries, flashcards, quizzes and theorist comparisons for psychiatry residents. It runs entirely in the browser, works offline after the first visit, and can be installed on phones and desktops.
 
-**Live site:** https://isaymotion.github.io/Personality/ (repo `isaymotion/Personality`)
+**Live site:** https://isaymotion.github.io/personality/ (repo `isaymotion/Personality`)
 
 Chapters are added one at a time. **Ready: Chapter 1.** Chapters 2 to 19 show as "Coming soon".
 
@@ -39,7 +39,7 @@ Study content comes only from the book. Items marked `original: true` in the dat
 1. Upload all files in this folder to `isaymotion/Personality`, keeping the folder structure.
 2. In the repository, open **Settings > Pages**.
 3. Under **Build and deployment**, choose **Deploy from a branch**, select `main` and `/ (root)`, and save.
-4. After a minute the site is live at `https://isaymotion.github.io/Personality/`.
+4. After a minute the site is live at `https://isaymotion.github.io/personality/`.
 5. On a phone, open that link, then use **Add to Home Screen** (iPhone Safari) or **Install app** (Android Chrome).
 
 There is no build step and no dependencies. To preview locally, run `python3 -m http.server` in this folder and visit `http://localhost:8000`.
