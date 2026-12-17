@@ -106,6 +106,7 @@ window.PTT_TOOLS = function (A) {
       if (m[k]) delete m[k]; else m[k] = A.today();
       store.set('marks', m);
       if (b.hasAttribute('data-mark-remove')) { A.route({ keepScroll: true }); return; }
+      var jl = main.querySelectorAll('.jumpnav a[data-sec="' + k.replace(/^ch\d+\//, '') + '"]'); for (var ji = 0; ji < jl.length; ji++) jl[ji].classList.toggle('is-bm', !!m[k]);
       b.setAttribute('aria-pressed', String(!!m[k])); var sp = b.querySelector('span'); if (sp) sp.textContent = m[k] ? 'Bookmarked' : 'Bookmark';
       return;
     }

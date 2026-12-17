@@ -782,7 +782,8 @@
     var secs = d.sections, done = secs.filter(function (s) { return isRead(n, s.id); }).length;
     return EXT.chActions(n, d) + '<div class="card card--intro"><p>' + esc(d.summary) + '</p><details><summary>Learning objectives</summary><ul>' + d.objectives.map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ul></details>' +
       '<p class="muted small">' + done + ' of ' + secs.length + ' sections read</p>' + meter(Math.round(100 * done / secs.length)) + '</div>' +
-      '<nav class="toc" aria-label="Sections"><ol>' + secs.map(function (s) { return '<li><a href="#sec-' + s.id + '" data-jump="sec-' + s.id + '">' + esc(s.h) + '</a>' + (isRead(n, s.id) ? ' <span class="tick" aria-label="read">\u2713</span>' : '') + '</li>'; }).join('') + '</ol></nav>' +
+      '<div class="jump no-print"><details><summary><span class="jump__l">Jump to a section</span><span class="jump__cur" data-jump-cur></span></summary>' + jumpNav(n, secs, 'Jump to a section') + '</details></div>' +
+      '<div class="readgrid">' + jumpNav(n, secs, 'Chapter sections', 'jumpnav--side no-print') + '<div class="readcol">' +
       secs.map(function (s) {
         var r = isRead(n, s.id);
         return '<section class="sec" id="sec-' + s.id + '"><h2>' + esc(s.h) + ' <span class="sec__p">p. ' + esc(s.p) + '</span></h2><div class="prose reading">' + s.body.map(function (p) { return '<p>' + richText(p) + '</p>'; }).join('') + '</div>' +
@@ -793,9 +794,36 @@
           EXT.sec(n, s) +
           '<p><button type="button" class="btn' + (r ? '' : ' btn--solid') + ' mark-read" data-read="' + s.id + '" aria-pressed="' + r + '">' + (r ? '\u2713 Read' : 'Mark as read') + '</button></p></section>';
       }).join('') +
-      EXT.readEnd(n, d) +
+      EXT.readEnd(n, d) + '</div></div>' +
       '<div class="next-steps"><a class="btn btn--solid" href="#/ch/' + n + '/cards">Flashcards</a> <a class="btn" href="#/ch/' + n + '/quiz">Quiz</a> <a class="btn" href="#/ch/' + n + '/hy">High-yield</a></div>';
   };
+  /* Jump to a section: a sticky sidebar list on wide screens, a sticky "Jump to a section" drop-down on phones and tablets (as in Kaplan Study). */
+  function jumpNav(n, secs, label, cls) {
+    var marks = store.get('marks', {}) || {};
+    return '<nav class="jumpnav' + (cls ? ' ' + cls : '') + '" aria-label="' + label + '"><ol>' + secs.map(function (s, i) {
+      return '<li><a href="#/ch/' + n + '/read/' + encodeURIComponent(s.id) + '" data-jump="sec-' + esc(s.id) + '" data-sec="' + esc(s.id) + '" class="' + (isRead(n, s.id) ? 'is-read' : '') + (marks['ch' + n + '/' + s.id] ? ' is-bm' : '') + '"><span class="jumpnav__n">' + n + '.' + (i + 1) + '</span><span class="jumpnav__t">' + esc(s.h) + '</span><span class="jumpnav__m" aria-hidden="true"></span></a></li>';
+    }).join('') + '</ol></nav>';
+  }
+  var spy = null;
+  function stopSpy() { if (spy) { spy.disconnect(); spy = null; } }
+  function startSpy(n) {
+    stopSpy();
+    var tb = main.querySelector('.toolbar'), jb = main.querySelector('.jump'), links = main.querySelectorAll('.jumpnav a[data-sec]'), secs = main.querySelectorAll('.readcol .sec'), cur = main.querySelector('[data-jump-cur]');
+    if (tb) document.documentElement.style.setProperty('--toolh', tb.offsetHeight + 'px');
+    if (!secs.length) return;
+    function mark(id) {
+      var idx = 0, i;
+      for (i = 0; i < links.length; i++) { var on = links[i].getAttribute('data-sec') === id; links[i].classList.toggle('is-current', on); if (on) { links[i].setAttribute('aria-current', 'true'); idx = i % secs.length; if (links[i].closest('.jumpnav--side')) { var nav = links[i].closest('.jumpnav'); if (nav.scrollHeight > nav.clientHeight) nav.scrollTop = Math.max(0, links[i].offsetTop - nav.clientHeight / 2); } } else links[i].removeAttribute('aria-current'); }
+      if (cur) cur.textContent = (idx + 1) + ' of ' + secs.length;
+    }
+    if ('IntersectionObserver' in window) {
+      var off = headerH() + (tb ? tb.offsetHeight : 0) + (jb && jb.offsetHeight ? jb.offsetHeight : 0) + 12;
+      spy = new IntersectionObserver(function (entries) { entries.forEach(function (e) { if (e.isIntersecting) mark(e.target.id.replace(/^sec-/, '')); }); }, { rootMargin: '-' + off + 'px 0px -60% 0px' });
+      for (var i = 0; i < secs.length; i++) spy.observe(secs[i]);
+    }
+    mark(secs[0].id.replace(/^sec-/, ''));
+  }
+  window.addEventListener('hashchange', stopSpy);
   function perspectivesTable() {
     return '<div class="table-wrap"><table><caption class="sr-only">Table 1.1 Five perspectives</caption><thead><tr><th>Perspective</th><th>Primary assumptions</th><th>Focus / key terms</th><th>Key figures</th></tr></thead><tbody>' +
       BOOK.PERSPECTIVES.map(function (p) { return '<tr><th scope="row">' + esc(p.name) + '</th><td><ul class="tight">' + p.assumptions.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul></td><td>' + esc(p.focus.join(', ')) + '</td><td>' + esc(p.figures.join(', ')) + '</td></tr>'; }).join('') +
@@ -901,6 +929,7 @@
     if (tab === 'quiz') startRunner(quizItems([n]), { kind: 'quiz', id: 'ch' + n, title: 'Chapter ' + n + ' quiz' });
     if (tab === 'drills' && id) { var dr = findDrill(n, id); if (dr) startRunner(drillItems(n, dr), { kind: 'drill', id: 'ch' + n + '-' + dr.id, title: dr.title, grid: dr.grid || dr.options.length > 5 }); }
     if (tab === 'diagrams' || tab === 'read') wireDiagrams();
+    if (tab === 'read') startSpy(n); else stopSpy();
     EXT.afterCh(n, tab, id);
   };
   main.addEventListener('click', function (e) {
@@ -909,10 +938,11 @@
       var p = parts(), n = +p[1], sid = m.getAttribute('data-read'), v = !isRead(n, sid);
       setRead(n, sid, v);
       m.setAttribute('aria-pressed', String(v)); m.classList.toggle('btn--solid', !v); m.textContent = v ? '\u2713 Read' : 'Mark as read';
+      var jl = main.querySelectorAll('.jumpnav a[data-sec="' + sid + '"]'); for (var ji = 0; ji < jl.length; ji++) jl[ji].classList.toggle('is-read', v);
       return;
     }
     var j = e.target.closest && e.target.closest('[data-jump]');
-    if (j) { e.preventDefault(); var t3 = document.getElementById(j.getAttribute('data-jump')); if (t3) t3.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' }); }
+    if (j) { e.preventDefault(); var jd = j.closest('details'); if (jd) jd.open = false; var t3 = document.getElementById(j.getAttribute('data-jump')); if (t3) { t3.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' }); var hh = t3.querySelector('h2'); if (hh) { hh.setAttribute('tabindex', '-1'); hh.focus({ preventScroll: true }); } } }
   });
 
   /* ----- Generic question runner (quiz, trainers, match game) ----- */

@@ -9,7 +9,7 @@ Chapters are added one at a time. **Ready: Chapters 1 and 2.** Chapters 3 to 19 
 ## Features
 
 **For each chapter** (`#/ch/N`, with a tool bar)
-- **Read**: section summaries in the book's order, key points, page numbers, mark-as-read progress, and dotted-underlined terms you can tap to see a definition (chapter terms first, then the book glossary).
+- **Read**: a **Jump to a section** list (sticky drop-down on phones and tablets, sticky sidebar with scroll-spy from 1280 px), section summaries in the book's order, key points, page numbers, mark-as-read progress, and dotted-underlined terms you can tap to see a definition (chapter terms first, then the book glossary).
 - **Key terms**: every term used in the chapter with its definition.
 - **Flashcards**: spaced repetition (SM-2: Again / Hard / Good / Easy), up to 20 new cards a day.
 - **Quiz**: board-style questions with explanations; best score saved, and wrong answers go to "Missed questions".

@@ -4,6 +4,15 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.2.1',
+    date: '2026-12-18',
+    title: 'Jump to a section',
+    items: [
+      { type: 'feature', text: 'Jump to a section: on a chapter\u2019s Read page, a bar that stays at the top opens the list of sections and shows where you are. On a wide screen the list sits beside the text and follows you as you scroll.', href: '#/ch/2' },
+      { type: 'update', text: 'Section list: read sections show a tick and bookmarked sections a ribbon.' }
+    ]
+  },
+  {
     version: '1.2.0',
     date: '2026-12-18',
     title: 'Chapter 2: Freud, plus head-to-head, stages, influences and the running case',
