@@ -4,6 +4,14 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.0.2',
+    date: '2026-12-17',
+    title: 'Larger app icon',
+    items: [
+      { type: 'update', text: 'App icon: the picture now fills the icon, with only a thin pale border. On an installed phone app, remove and re-add it to the Home Screen to see the change.' }
+    ]
+  },
+  {
     version: '1.0.1',
     date: '2026-12-17',
     title: 'New app icon',
