@@ -4,6 +4,14 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.0.1',
+    date: '2026-12-17',
+    title: 'New app icon',
+    items: [
+      { type: 'update', text: 'App icon: new pixel-art head with puzzle pieces for the perspectives. On an installed phone app, remove and re-add it to the Home Screen to see the new icon.' }
+    ]
+  },
+  {
     version: '1.0.0',
     date: '2026-12-17',
     title: 'Chapter 1: Introduction to Personality Theory',
