@@ -689,11 +689,25 @@ body.presenting{overflow:hidden}
 .readcol{min-width:0}.readcol>.sec:first-child{margin-top:0;border-top:0;padding-top:0}
 .sec{scroll-margin-top:calc(var(--top) + var(--toolh,55px) + 62px)}
 .sec h2:focus{outline:0}
-@media (min-width:1280px){
- .jump{display:none}
- .readgrid{display:grid;grid-template-columns:232px minmax(0,1fr);gap:36px;align-items:start}
- .jumpnav--side{display:block;position:sticky;top:calc(var(--top) + var(--toolh,55px) + 16px);max-height:calc(100vh - var(--top) - var(--toolh,55px) - 36px);overflow:auto;padding-right:4px}
- .jumpnav--side ol{padding-top:0}
- .sec{scroll-margin-top:calc(var(--top) + var(--toolh,55px) + 16px)}
+/* Section list beside the text (like Kaplan Study): wide landscape screens, unless Aa > Section list is set to "Drop-down bar" (html[data-secnav="bar"]). */
+@media (min-width:1000px) and (orientation:landscape),(min-width:1280px){
+ html:not([data-secnav="bar"]) .jump{display:none}
+ html:not([data-secnav="bar"]) .readgrid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:32px;align-items:start}
+ html:not([data-secnav="bar"]) .jumpnav--side{display:block;position:sticky;top:calc(var(--top) + var(--toolh,55px) + 16px);max-height:calc(100vh - var(--top) - var(--toolh,55px) - 36px);overflow:auto;padding-right:4px;transition:top .22s ease}
+ html:not([data-secnav="bar"]) .jumpnav--side ol{padding-top:0}
+ html:not([data-secnav="bar"]) .sec{scroll-margin-top:calc(var(--top) + var(--toolh,55px) + 16px)}
+ html:not([data-secnav="bar"]) body.tabbar-hidden .jumpnav--side{top:calc(var(--top) + 16px);max-height:calc(100vh - var(--top) - 36px)}
 }
+@media (min-width:1280px){html:not([data-secnav="bar"]) .readgrid{grid-template-columns:232px minmax(0,1fr);gap:36px}}
 @media print{.jump,.jumpnav--side{display:none !important}.readgrid{display:block}}
+
+/* Chapter tools bar hides on scroll down and returns on scroll up (same body class as the phone tab bar),
+   so the text gets the room. */
+.toolbar{transition:transform .22s ease}
+.jump{transition:top .22s ease,transform .22s ease}
+body.tabbar-hidden .toolbar:not(:focus-within){transform:translateY(-110%);pointer-events:none}
+body.tabbar-hidden .jump{top:var(--top)}
+/* Jump to a section hides with it, unless its list is open or it has keyboard focus. */
+body.tabbar-hidden .jump:not(:focus-within):not(:has(details[open])){transform:translateY(-115%);pointer-events:none}
+@media (prefers-reduced-motion:reduce){.toolbar,.jump,.jumpnav--side{transition:none}}
+@media print{.toolbar,.jump{transform:none}}

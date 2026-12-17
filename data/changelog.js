@@ -4,6 +4,19 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.4.0',
+    date: '2026-12-18',
+    title: 'Chapter 4: Jung',
+    items: [
+      { type: 'content', text: 'Chapter 4 reader: Jung\u2019s analytical psychology in 19 section summaries, from the collective unconscious and the archetypes to psychological types, the stages of life, the critique and concept of humanity.', href: '#/ch/4' },
+      { type: 'content', text: 'Chapter 4 practice: 70 flashcards, a 40-question quiz, 26 high-yield points, 10 look-alikes, 4 diagrams, 10 Explain it questions and 3 original cases.', href: '#/ch/4/cards' },
+      { type: 'feature', text: 'Mini-trainers: Which archetype?, Which of the eight types?, Which stage of life? and Which method or therapy stage?', href: '#/ch/4/drills' },
+      { type: 'feature', text: 'Jung joins Head-to-head, Stages by age (his four stages of life), the Theorist cards, Humanity compass, Theory scorecard, Influences and timeline, the Running case and the Whose concept? match game, which now has three possible answers.', href: '#/versus/2/4' },
+      { type: 'feature', text: 'More room to read: on a chapter page, the row of chapter tools and Jump to a section slide away when you scroll down and come back when you scroll up a little.', href: '#/ch/4' },
+      { type: 'feature', text: 'Section list beside the text: on a tablet held sideways or a computer, the list of sections now sits next to the text and follows you as you read. To go back to the drop-down bar, tap Aa and choose Section list.', href: '#/ch/4' }
+    ]
+  },
+  {
     version: '1.3.0',
     date: '2026-12-18',
     title: 'Chapter 3: Adler',
