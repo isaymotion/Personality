@@ -1,0 +1,15 @@
+{
+  "name": "Personality Theories Trainer",
+  "short_name": "Personality",
+  "description": "Chapter-by-chapter study companion for Feist, Feist & Roberts' Theories of Personality (10th ed.) — summaries, flashcards, quizzes and theorist comparisons for psychiatry residents.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FBF8F4",
+  "theme_color": "#20190E",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
