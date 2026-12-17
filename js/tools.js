@@ -24,7 +24,7 @@ window.PTT_TOOLS = function (A) {
   addNav('#/progress', { label: 'Study plan', href: '#/plan', icon: 'calendar', group: 'Study', tile: false });
   addNav('#/trainers', { label: 'Explain it', href: '#/explain', icon: 'pencil', group: 'Practice', meta: 'Say it in your own words' });
   addNav('#/glossary', { label: 'Notes and bookmarks', href: '#/notes', icon: 'bookmark', group: 'Reference', tile: false });
-  TITLES.present = 'Presenter'; TITLES.sheet = 'One-page summary'; TITLES.exam = 'Exam mode';
+  TITLES.present = 'Presenter'; TITLES.sheet = 'Summary sheet'; TITLES.exam = 'Exam mode';
 
   /* ----- small helpers ----- */
   function rc() { return A.readyChapters(); }
@@ -85,7 +85,7 @@ window.PTT_TOOLS = function (A) {
     return '<div class="ch-actions no-print">' +
       (TTS ? '<button type="button" class="chipbtn" data-listen-ch="' + n + '">' + icon('speak', 'chipbtn__ico') + 'Listen</button>' : '') +
       '<a class="chipbtn" href="#/present/' + n + '">' + icon('slides', 'chipbtn__ico') + 'Present</a>' +
-      '<a class="chipbtn" href="#/sheet/' + n + '">' + icon('sheet', 'chipbtn__ico') + 'One-page summary</a></div>';
+      '<a class="chipbtn" href="#/sheet/' + n + '">' + icon('sheet', 'chipbtn__ico') + 'Summary sheet</a></div>';
   };
   EXT.sec = function (n, s) {
     var k = 'ch' + n + '/' + s.id, marked = !!obj('marks')[k], note = obj('notes')[k] || '';
@@ -516,6 +516,7 @@ window.PTT_TOOLS = function (A) {
       '<header class="sheet__head"><p class="eyebrow">' + esc(BOOK.title) + ', ' + esc(BOOK.edition) + ' \u00b7 pp. ' + esc(d.pages) + '</p><h1>Chapter ' + n + ': ' + esc(c.title) + '</h1>' + (d.theorist ? '<p>' + esc(d.theorist.name + ' (' + (d.theorist.born || '') + '\u2013' + (d.theorist.died || '') + ')' + (d.theorist.school ? ' \u00b7 ' + d.theorist.school : '')) + '</p>' : '') + '</header>' +
       '<div class="sheet__cols"><section><h2>High-yield</h2><ol class="sheet__hy">' + d.hy.map(function (h) { return '<li><strong>' + esc(dot(h.t)) + '</strong> ' + plainRich(h.d) + '</li>'; }).join('') + '</ol></section>' +
       ((d.lookalikes || []).length ? '<section><h2>Tell them apart</h2><ul class="sheet__alike">' + d.lookalikes.map(function (l) { return '<li><strong>' + esc(l.title) + ':</strong> ' + plainRich(l.tell) + '</li>'; }).join('') + '</ul></section>' : '') +
+      (d.profile ? '<section><h2>Theory at a glance</h2><ul>' + ASPECTS.map(function (x) { return d.profile[x[0]] ? '<li><strong>' + x[1] + ':</strong> ' + plainRich(d.profile[x[0]]) + '</li>' : ''; }).join('') + '</ul></section>' : '') +
       (hum ? '<section><h2>Concept of humanity</h2><ul>' + hum + '</ul></section>' : '') +
       (sc ? '<section><h2>Critique (six criteria)</h2><ul>' + sc + '</ul></section>' : '') + '</div>' +
       '<p class="sheet__foot">' + esc(A.attribution) + ' Study aid based on ' + esc(BOOK.title) + ', ' + esc(BOOK.edition) + '; not a substitute for the book.</p></div>';
@@ -527,10 +528,15 @@ window.PTT_TOOLS = function (A) {
   function slidesFor(n) {
     var c = A.chMeta(n), d = CH[n], out = [], i;
     out.push({ kind: 'title', html: '<p class="deck__eyebrow">' + esc(BOOK.title) + ', ' + esc(BOOK.edition) + '</p><h1>Chapter ' + n + '</h1><p class="deck__big">' + esc(c.title) + '</p><p class="deck__sub">pp. ' + esc(d.pages) + '</p>' });
-    if (d.objectives && d.objectives.length) out.push({ h: 'Learning objectives', html: '<ul>' + d.objectives.map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ul>' });
+    function chunks(arr, size) { var o = [], k; if (arr.length <= size + 1) return [arr]; for (k = 0; k < arr.length; k += size) o.push(arr.slice(k, k + size)); return o; }
+    chunks(d.objectives || [], 5).forEach(function (part, k, all) { if (part.length) out.push({ h: 'Learning objectives' + (all.length > 1 ? ' (' + (k + 1) + ' of ' + all.length + ')' : ''), html: '<ul>' + part.map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ul>' }); });
+    if (d.profile) {
+      out.push({ h: 'Theory at a glance', html: '<dl class="deck__dl">' + ASPECTS.slice(0, 4).map(function (a) { return d.profile[a[0]] ? '<dt>' + a[1] + '</dt><dd>' + rich(d.profile[a[0]]) + '</dd>' : ''; }).join('') + '</dl>' });
+      out.push({ h: 'Theory at a glance (2)', html: '<dl class="deck__dl">' + ASPECTS.slice(4).map(function (a) { return d.profile[a[0]] ? '<dt>' + a[1] + '</dt><dd>' + rich(d.profile[a[0]]) + '</dd>' : ''; }).join('') + '</dl>' });
+    }
     d.sections.forEach(function (s) {
       var pts = s.points && s.points.length ? s.points : sentences(plain(s.body[0] || '')).slice(0, 3);
-      out.push({ h: s.h, p: s.p, html: '<ul>' + pts.map(function (p) { return '<li>' + rich(p) + '</li>'; }).join('') + '</ul>' });
+      chunks(pts, 4).forEach(function (part, k, all) { out.push({ h: s.h + (all.length > 1 ? ' (' + (k + 1) + ' of ' + all.length + ')' : ''), p: s.p, html: '<ul>' + part.map(function (p) { return '<li>' + rich(p) + '</li>'; }).join('') + '</ul>' }); });
       if (s.diagram) out.push({ h: s.h, p: s.p, html: '<div class="deck__dg">' + A.diagramBlock(n, s.diagram) + '</div>' });
     });
     (d.lookalikes || []).forEach(function (l) {
@@ -575,6 +581,135 @@ window.PTT_TOOLS = function (A) {
   var tx = null;
   main.addEventListener('touchstart', function (e) { tx = DECK && e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
   main.addEventListener('touchend', function (e) { if (tx == null || !DECK) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 60) deckGo(dx < 0 ? 1 : -1); }, { passive: true });
+
+  /* ===== Comparison tools fed by theorist chapters: profile, stages, relations, caseLens ===== */
+  function theoristChapters(key) { return rc().filter(function (c) { return CH[c.n].theorist && (!key || CH[c.n][key]); }); }
+  function tName(n) { var c = A.chMeta(n); return (c && c.theorist) || (CH[n].theorist && CH[n].theorist.name) || 'Chapter ' + n; }
+  var TONES = ['a', 'b', 'c', 'd', 'e'];
+  var ASPECTS = [['core', 'Core idea'], ['structure', 'Structure of personality'], ['motivation', 'Motivation'], ['development', 'Development'], ['abnormal', 'Psychological problems'], ['therapy', 'Therapy'], ['methods', 'Methods of investigation'], ['research', 'Related research']];
+  addNav('#/theorists', { label: 'Head-to-head', href: '#/versus', icon: 'twin', group: 'Compare', meta: 'Theories side by side' });
+  addNav('#/versus', { label: 'Stages by age', href: '#/stages', icon: 'chart', group: 'Compare', tile: false });
+  addNav('#/stages', { label: 'Influences and timeline', href: '#/lineage', icon: 'users', group: 'Compare', tile: false });
+  addNav('#/cases', { label: 'Running case', href: '#/case', icon: 'lens', group: 'Practice', tile: false });
+  EXT.compare = function () {
+    return [['#/versus', 'twin', 'Head-to-head', 'Two or three theories, aspect by aspect'], ['#/stages', 'chart', 'Stages by age', 'Developmental stages lined up'], ['#/lineage', 'users', 'Influences and timeline', 'Who shaped whom, and when'], ['#/case', 'lens', 'Running case', 'One patient, every theorist']];
+  };
+  EXT.theorist = function (n, d) {
+    var out = '';
+    if (d.profile) out += '<div class="card profile"><h2>Theory at a glance</h2><dl>' + ASPECTS.map(function (a) { return d.profile[a[0]] ? '<dt>' + a[1] + '</dt><dd>' + rich(d.profile[a[0]]) + '</dd>' : ''; }).join('') + '</dl></div>';
+    if (d.relations) out += '<div class="card">' + relationsBlock(n) + '</div>';
+    out += '<p class="no-print">' + (d.profile ? '<a class="btn" href="#/versus">Head-to-head</a> ' : '') + (d.stages ? '<a class="btn" href="#/stages">Stages by age</a> ' : '') + (d.caseLens ? '<a class="btn" href="#/case">Running case</a>' : '') + '</p>';
+    return out;
+  };
+
+  /* ----- Head-to-head ----- */
+  VIEWS.versus = function () {
+    var all = theoristChapters('profile'), pick = [].slice.call(arguments).map(Number).filter(function (n) { return all.some(function (c) { return c.n === n; }); });
+    var h = head('Head-to-head', 'Put two or three theories side by side, aspect by aspect. Each theorist joins when the chapter is added.', ['#/compare', 'Compare']);
+    if (!all.length) return h + '<div class="empty"><h2>Opens with Chapter 2</h2><p>The first theorist chapter adds the first profile.</p></div></div>';
+    if (!pick.length) pick = all.slice(0, 3).map(function (c) { return c.n; });
+    var chips = '<div class="filters" role="group" aria-label="Theorists to compare">' + all.map(function (c) {
+      var on = pick.indexOf(c.n) >= 0, next = on ? pick.filter(function (n) { return n !== c.n; }) : pick.concat([c.n]).slice(-3);
+      return '<a class="filter" href="#/versus' + (next.length ? '/' + next.join('/') : '') + '" aria-pressed="' + on + '">' + esc(tName(c.n)) + '</a>';
+    }).join('') + '</div>';
+    return h + chips + (all.length < 2 ? '<p class="muted">Only one theorist so far. Adler joins with Chapter 3, and the comparison becomes side by side.</p>' : '<p class="muted small">Choose up to three.</p>') +
+      ASPECTS.map(function (a) {
+        var cells = pick.filter(function (n) { return CH[n].profile[a[0]]; });
+        if (!cells.length) return '';
+        return '<section class="alike"><h2>' + a[1] + '</h2><div class="alike__grid" style="--cols:' + Math.min(3, cells.length) + '">' + cells.map(function (n) {
+          return '<div class="alike__card"><p class="alike__key">' + esc(tName(n)) + ' \u00b7 Ch. ' + n + '</p><p>' + rich(CH[n].profile[a[0]]) + '</p></div>';
+        }).join('') + '</div></section>';
+      }).join('') + '</div>';
+  };
+
+  /* ----- Stages by age ----- */
+  var BANDS = [0, 1, 3, 6, 12, 20, 40, 65, 90], BAND_L = ['0\u20131', '1\u20133', '3\u20136', '6\u201312', '12\u201320', '20\u201340', '40\u201365', '65+'];
+  function agePos(y) { y = Math.max(0, Math.min(90, y)); for (var i = 0; i < BANDS.length - 1; i++) if (y <= BANDS[i + 1]) return (i + (y - BANDS[i]) / (BANDS[i + 1] - BANDS[i])) / (BANDS.length - 1) * 100; return 100; }
+  VIEWS.stages = function () {
+    var all = theoristChapters('stages'), h = head('Stages by age', 'Each theorist\u2019s developmental stages on one age line. Tap a stage to read about it.', ['#/compare', 'Compare']);
+    if (!all.length) return h + '<div class="empty"><h2>Opens with Chapter 2</h2><p>Freud\u2019s psychosexual stages come first.</p></div></div>';
+    return h + '<div class="table-wrap stagechart"><div class="stagechart__in"><div class="stagechart__axis"><span class="stagechart__who">Age (years)</span><div class="stagechart__track">' + BAND_L.map(function (l) { return '<span>' + l + '</span>'; }).join('') + '</div></div>' +
+      all.map(function (c, ci) {
+        var st = CH[c.n].stages, hasAge = function (x) { return typeof x.from === 'number' && typeof x.to === 'number'; }, timed = st.items.some(hasAge);
+        return '<div class="stagechart__row"><span class="stagechart__who"><strong>' + esc(tName(c.n)) + '</strong><br>' + esc(st.title) + '</span><div class="stagechart__track' + (timed ? '' : ' stagechart__track--order') + '">' + st.items.map(function (x, i) {
+          if (timed && !hasAge(x)) return '';
+          var style = timed ? 'left:' + agePos(x.from).toFixed(2) + '%;width:' + Math.max(4, agePos(x.to) - agePos(x.from)).toFixed(2) + '%' : '';
+          return '<button type="button" class="stg stg--' + TONES[(i + ci) % 5] + '" style="' + style + '" data-stage="' + c.n + '/' + i + '">' + esc(x.name.replace(/ (phase|stage|period)$/i, '')) + '</button>';
+        }).join('') + '</div></div>';
+      }).join('') + '</div></div><div id="stage-info" class="callout callout--key" role="status" hidden></div>' +
+      all.map(function (c) {
+        var st = CH[c.n].stages;
+        return '<h2 class="part-h">' + esc(tName(c.n)) + ' \u00b7 ' + esc(st.title) + '</h2>' + (st.note ? '<p class="muted">' + rich(st.note) + '</p>' : '') + '<ol class="stagelist">' + st.items.map(function (x) {
+          return '<li><strong>' + esc(x.name) + '</strong>' + (x.age ? ' <span class="muted">(' + esc(x.age) + ')</span>' : '') + (x.focus ? ' \u00b7 ' + rich(x.focus) : '') + '<br>' + rich(x.d) + '</li>';
+        }).join('') + '</ol>';
+      }).join('') + '</div>';
+  };
+  main.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-stage]'); if (!b) return;
+    var p = b.getAttribute('data-stage').split('/'), x = CH[+p[0]].stages.items[+p[1]], box = document.getElementById('stage-info');
+    var on = main.querySelectorAll('.stg.is-on'); for (var i = 0; i < on.length; i++) on[i].classList.remove('is-on');
+    b.classList.add('is-on');
+    if (box) { box.hidden = false; box.innerHTML = '<p class="callout__title">' + esc(tName(+p[0])) + ' \u00b7 ' + esc(x.name) + (x.age ? ' (' + esc(x.age) + ')' : '') + '</p>' + (x.focus ? '<p><strong>' + rich(x.focus) + '</strong></p>' : '') + '<p>' + rich(x.d) + '</p>'; }
+  });
+
+  /* ----- Influences and timeline ----- */
+  var REL = { mentor: 'Mentors and teachers', colleague: 'Colleagues', influence: 'Influences', follower: 'Followers', 'broke away': 'Broke away', family: 'Family' };
+  function relationsBlock(n) {
+    var d = CH[n], by = {}, out = '<h2>Connections</h2>';
+    (d.relations || []).forEach(function (r) { (by[r.type] = by[r.type] || []).push(r); });
+    Object.keys(REL).concat(Object.keys(by).filter(function (k) { return !REL[k]; })).forEach(function (k) {
+      if (!by[k]) return;
+      out += '<h3 class="rel__h rel__h--' + k.replace(/\s/g, '-') + '">' + esc(REL[k] || k) + '</h3><ul class="rel">' + by[k].map(function (r) {
+        var ready = r.ch && CH[r.ch] && CH[r.ch].theorist;
+        return '<li><strong>' + (ready ? '<a href="#/theorist/' + r.ch + '">' + esc(r.who) + '</a>' : esc(r.who)) + '</strong>' + (r.ch ? ' <span class="muted">Ch. ' + r.ch + '</span>' : '') + ': ' + rich(r.d) + '</li>';
+      }).join('') + '</ul>';
+    });
+    var back = [];
+    theoristChapters('relations').forEach(function (c) { if (c.n === n) return; CH[c.n].relations.forEach(function (r) { if (r.ch === n) back.push('<li><strong><a href="#/theorist/' + c.n + '">' + esc(tName(c.n)) + '</a></strong> <span class="muted">Ch. ' + c.n + '</span>: ' + rich(r.d) + '</li>'); }); });
+    if (back.length) out += '<h3 class="rel__h">Named in other chapters</h3><ul class="rel">' + back.join('') + '</ul>';
+    return out;
+  }
+  VIEWS.lineage = function () {
+    var all = theoristChapters(), h = head('Influences and timeline', 'When each theorist lived, the key dates of each life, and who taught, joined or broke away from whom.', ['#/compare', 'Compare']);
+    if (!all.length) return h + '<div class="empty"><h2>Opens with Chapter 2</h2><p>Freud and his circle come first.</p></div></div>';
+    var lo = 1850, hi = 2030, ev = [];
+    function yp(y) { return Math.max(0, Math.min(100, (y - lo) / (hi - lo) * 100)); }
+    all.forEach(function (c, i) { (CH[c.n].theorist.timeline || []).forEach(function (x) { var y = parseInt(x.y, 10); if (y) ev.push({ y: y, ys: x.y, t: x.t, n: c.n, tone: TONES[i % 5] }); }); });
+    ev.sort(function (a, b) { return a.y - b.y; });
+    return h + '<h2>Lifespans</h2><div class="table-wrap life"><div class="life__in"><div class="life__axis"><span></span><div class="life__track">' + [1850, 1875, 1900, 1925, 1950, 1975, 2000, 2025].map(function (y) { return '<span style="left:' + yp(y) + '%">' + y + '</span>'; }).join('') + '</div></div>' +
+      all.map(function (c, i) {
+        var T = CH[c.n].theorist, b = parseInt(T.born, 10), dd = parseInt(T.died, 10) || new Date().getFullYear();
+        return '<div class="life__row"><a href="#/theorist/' + c.n + '">' + esc(tName(c.n)) + '</a><div class="life__track"><span class="life__bar stg--' + TONES[i % 5] + '" style="left:' + yp(b) + '%;width:' + (yp(dd) - yp(b)) + '%">' + esc(T.born + '\u2013' + (T.died || '')) + '</span></div></div>';
+      }).join('') + '</div></div>' +
+      '<h2>Connections</h2>' + all.map(function (c) { return CH[c.n].relations ? '<details class="lens" ' + (all.length === 1 ? 'open' : '') + '><summary><span class="lens__n">' + c.n + '</span>' + esc(tName(c.n)) + '<span class="lens__show">Show</span></summary>' + relationsBlock(c.n).replace('<h2>Connections</h2>', '') + '</details>' : ''; }).join('') +
+      '<h2>Combined timeline</h2><ol class="timeline timeline--all">' + ev.map(function (x) { return '<li><span class="timeline__y">' + esc(x.ys) + '</span><span><span class="tl-who stg--' + x.tone + '">' + esc(tName(x.n)) + '</span> ' + rich(x.t) + '</span></li>'; }).join('') + '</ol></div>';
+  };
+
+  /* ----- Running case: one patient, one formulation per theorist ----- */
+  function runCase() { var d = CH[1], out = null; ((d && d.cases) || []).forEach(function (c) { if (c.id === 'five-lenses') out = c; }); return out; }
+  VIEWS['case'] = function () {
+    var cs = runCase(), all = theoristChapters('caseLens'), notes = obj('caseNotes');
+    if (!cs) return A.missingView();
+    return head('Running case', 'The same patient, formulated through each theorist as chapters are added. Write your own formulation before you reveal one. ' + A.originalTag()) +
+      '<div class="case"><p>' + rich(cs.vignette) + '</p></div>' +
+      '<label class="field"><span>Your formulation (saved on this device)</span><textarea rows="4" data-case-note="run/all">' + esc(notes['run/all'] || '') + '</textarea></label>' +
+      (all.length ? '<div class="lenses">' + all.map(function (c) {
+        var L = CH[c.n].caseLens;
+        return '<details class="lens"><summary><span class="lens__n">' + c.n + '</span>' + esc(tName(c.n)) + ' \u00b7 ' + esc(CH[c.n].theorist.school || c.short) + '<span class="lens__show">Reveal</span></summary><p>' + rich(L.a) + '</p>' + (L.ask && L.ask.length ? '<p class="explain__k">Would explore next:</p><ul>' + L.ask.map(function (q) { return '<li>' + rich(q) + '</li>'; }).join('') + '</ul>' : '') + '</details>';
+      }).join('') + '</div>' : '<p class="muted">The first formulation arrives with Chapter 2 (Freud).</p>') +
+      '<p><a class="btn" href="#/ch/1/cases/five-lenses">See the five perspectives on this patient</a></p>' +
+      '<div class="callout callout--key"><p class="callout__title">Teaching point</p>These are practice formulations written for this app, not diagnoses. Each shows what one theory attends to and what it leaves out.</div></div>';
+  };
+  TITLES['case'] = 'Running case';
+  [['Head-to-head', 'Compare theories aspect by aspect: structure, motivation, development, therapy', '#/versus'], ['Stages by age', 'Developmental stages of each theorist on one age line', '#/stages'], ['Influences and timeline', 'Lifespans, connections, mentors, who broke away', '#/lineage'], ['Running case', 'One patient formulated by every theorist', '#/case']].forEach(function (x) { A.SEARCH_INDEX.push({ title: x[0], text: x[1], href: x[2], kind: 'Tool' }); });
+
+  /* ===== Links to related chapters in her other apps ===== */
+  EXT.readEnd = function (n) {
+    var L = (BOOK.LINKS || {})[n]; if (!L || !L.length) return '';
+    return '<div class="callout seealso no-print"><p class="callout__title">In your other apps</p><ul>' + L.map(function (x) {
+      return '<li><a href="' + esc(x.href) + '" target="_blank" rel="noopener">' + esc(x.t) + icon('external', 'seealso__ico') + '</a> <span class="muted small">' + esc(x.app) + ', opens in a new tab</span></li>';
+    }).join('') + '</ul><p class="muted small">Kaplan &amp; Sadock\u2019s Synopsis is a different book; where it and Feist differ, each app follows its own source.</p></div>';
+  };
 
   /* ----- search entries for the tools ----- */
   [['Exam mode', 'Timed mixed exam with a breakdown by chapter and topic', '#/exam'], ['Progress', 'Chapter progress, weak areas, exam history, study streak', '#/progress'], ['Study plan', 'Target date and chapter schedule; new cards a day', '#/plan'], ['Explain it', 'Open questions to answer aloud with model answers', '#/explain'], ['Notes and bookmarks', 'Your bookmarked sections and notes', '#/notes']].forEach(function (x) { A.SEARCH_INDEX.push({ title: x[0], text: x[1], href: x[2], kind: 'Tool' }); });

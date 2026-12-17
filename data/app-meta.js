@@ -3,7 +3,7 @@ window.APP_META = {
   name: 'Personality Theories Trainer',
   short: 'Personality',
   tagline: 'Feist · Theories of Personality',
-  version: '1.1.0',
+  version: '1.2.0',
   repo: 'personality',
   attribution: 'App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com'
 };
@@ -11,9 +11,8 @@ window.APP_META = {
 /* Other isaymotion apps, listed as the last group ("Other apps") in the menu. External links only:
    they are not added to the home tiles, search or the tab bar. The entry whose URL ends in this
    app's own repo slug (APP_META.repo) is skipped automatically, so the same list can be copied to every app. */
-/* Show the "Other apps" group in the menu? Off for now: the apps are not interlinked yet.
-   Set to true when ready; the list below is already in place. */
-window.SHOW_OTHER_APPS = false;
+/* Show the "Other apps" group in the menu (on since 1.3.0, when chapter-level links to the other apps were added). */
+window.SHOW_OTHER_APPS = true;
 
 window.APP_LINKS = [
   { name: 'MSE Trainer', href: 'https://isaymotion.github.io/MSEtrainer/' },

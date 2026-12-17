@@ -137,7 +137,9 @@
     { label: 'About', tkey: 'nav.about', href: '#/about', icon: 'info', group: 'App', tile: false }
   ];
   var NAV_GROUPS = { Start: 'nav.start', App: 'nav.app' };   // group name -> strings key
-  function navLabel(n) { return n.tkey ? t(n.tkey) : n.label; }
+  /* Labels: tkey if given, else an optional 'nav.<route>' string (Tagalog study-tool names live in data/strings.js); falls back to the English label. */
+  function navLabel(n) { if (n.tkey) return t(n.tkey); var k = 'nav' + String(n.href || '').replace('#/', '.'), v = t(k); return v === k ? n.label : v; }
+  function optLabel(k, fallback) { var v = t(k); return v === k ? fallback : v; }
 
   /* ===== Search index: fill with {title, text, href, kind}. Rebuild it from your own data if you like.
      The shell's own entries (What's new, About) are added by shellIndex() so they follow the language. ===== */
@@ -366,7 +368,7 @@
       byName[g].items.push(n);
     });
     var html = groups.map(function (g) {
-      return '<div class="nav-group"><div class="nav-label">' + esc(NAV_GROUPS[g.label] ? t(NAV_GROUPS[g.label]) : g.label) + '</div><ul>' + g.items.map(function (n) {
+      return '<div class="nav-group"><div class="nav-label">' + esc(NAV_GROUPS[g.label] ? t(NAV_GROUPS[g.label]) : optLabel('nav.g.' + String(g.label).toLowerCase(), g.label)) + '</div><ul>' + g.items.map(function (n) {
         var active = n.href === cur;
         return '<li><a class="nav-item' + (active ? ' is-active' : '') + '" href="' + esc(n.href) + '"' + (active ? ' aria-current="page"' : '') + '>' + icon(n.icon) + '<span>' + esc(navLabel(n)) + '</span>' +
           (n.badge ? '<span class="badge" data-badge="' + esc(n.badge) + '" hidden></span>' : '') + '</a></li>';
@@ -625,7 +627,7 @@
   var GLOSSARY = window.GLOSSARY || [];
   function nop() { return ''; }
   /* Hooks filled in by js/tools.js (study tools). Each returns an HTML string or nothing. */
-  var EXT = { verdict: nop, missedLink: nop, answered: nop, active: nop, sec: nop, chActions: nop, afterCh: nop, home: nop, compare: nop, theorist: nop };
+  var EXT = { verdict: nop, missedLink: nop, answered: nop, active: nop, sec: nop, chActions: nop, afterCh: nop, home: nop, compare: nop, theorist: nop, readEnd: nop };
   function readyChapters() { return BOOK.CHAPTERS.filter(function (c) { return c.status === 'ready' && CH[c.n]; }); }
   function chMeta(n) { n = +n; for (var i = 0; i < BOOK.CHAPTERS.length; i++) if (BOOK.CHAPTERS[i].n === n) return BOOK.CHAPTERS[i]; return null; }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); }
@@ -770,7 +772,7 @@
     store.set('lastCh', n);
     var tabs = chTabs(n);
     var nav = '<nav class="toolbar" aria-label="Chapter tools"><div class="toolbar__in">' + tabs.map(function (t2) {
-      return '<a class="tool' + (t2[0] === tab ? ' is-on' : '') + '" href="#/ch/' + n + '/' + t2[0] + '"' + (t2[0] === tab ? ' aria-current="page"' : '') + '><span class="tool__dot tool__dot--' + t2[0] + '" aria-hidden="true"></span>' + esc(t2[1]) + '</a>';
+      return '<a class="tool' + (t2[0] === tab ? ' is-on' : '') + '" href="#/ch/' + n + '/' + t2[0] + '"' + (t2[0] === tab ? ' aria-current="page"' : '') + '><span class="tool__dot tool__dot--' + t2[0] + '" aria-hidden="true"></span>' + esc(optLabel('tab.' + t2[0], t2[1])) + '</a>';
     }).join('') + '</div></nav>';
     var body = (CH_VIEW[tab] || CH_VIEW.read)(n, d, id);
     return '<div class="wrap page">' + crumb('#/chapters', 'Chapters') + '<header class="page__head"><p class="eyebrow">Chapter ' + n + ' \u00b7 pp. ' + esc(d.pages) + '</p><h1>' + esc(c.title) + '</h1></header>' + nav + body + '</div>';
@@ -791,6 +793,7 @@
           EXT.sec(n, s) +
           '<p><button type="button" class="btn' + (r ? '' : ' btn--solid') + ' mark-read" data-read="' + s.id + '" aria-pressed="' + r + '">' + (r ? '\u2713 Read' : 'Mark as read') + '</button></p></section>';
       }).join('') +
+      EXT.readEnd(n, d) +
       '<div class="next-steps"><a class="btn btn--solid" href="#/ch/' + n + '/cards">Flashcards</a> <a class="btn" href="#/ch/' + n + '/quiz">Quiz</a> <a class="btn" href="#/ch/' + n + '/hy">High-yield</a></div>';
   };
   function perspectivesTable() {
@@ -1068,7 +1071,7 @@
     return '<div class="card"><h2>' + esc(T.name) + '</h2><p class="muted">' + esc((T.born || '') + (T.died ? '\u2013' + T.died : '') + (T.place ? ' \u00b7 ' + T.place : '')) + '</p>' +
       (T.school ? '<p><strong>School:</strong> ' + esc(T.school) + '</p>' : '') +
       (T.timeline ? '<ol class="timeline">' + T.timeline.map(function (x) { return '<li><span class="timeline__y">' + esc(x.y) + '</span><span>' + richText(x.t) + '</span></li>'; }).join('') + '</ol>' : '') +
-      (T.influences ? '<h3>Influences</h3><ul>' + T.influences.map(function (x) { return '<li>' + richText(x) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+      (T.influences ? '<h3>Influences</h3><ul>' + T.influences.map(function (x) { return '<li>' + richText(x) + '</li>'; }).join('') + '</ul>' : '') + '</div>' + EXT.theorist(n, d);
   }
 
   /* ===== Review (spaced repetition across chapters) ===== */
@@ -1108,7 +1111,7 @@
       ['#/scorecard', 'chart', 'Theory scorecard', 'Six criteria, side by side'],
       ['#/match', 'match', 'Match game', 'Which perspective? Whose concept?'],
       ['#/alike', 'twin', 'Look-alikes', 'Easily confused ideas, side by side']
-    ];
+    ].concat(EXT.compare() || []);
     return head('Compare', 'Tools that grow as chapters are added: each new theorist joins the compass, the scorecard and the match game.') +
       '<div class="hubs">' + items.map(function (x) { return '<a class="hub" href="' + x[0] + '">' + icon(x[1], 'hub__ico') + '<span class="hub__t">' + esc(x[2]) + '</span><span class="hub__m">' + esc(x[3]) + '</span></a>'; }).join('') + '</div></div>';
   };
@@ -1176,8 +1179,9 @@
     var th = readyChapters().filter(function (c) { return CH[c.n].scorecard; });
     return head('Theory scorecard', 'Every Critique section rates the theory on the six criteria of a useful theory (Chapter 1). Ratings fill in as chapters are added.', ['#/compare', 'Compare']) +
       (th.length ? '<div class="table-wrap"><table class="score-t"><thead><tr><th>Criterion</th>' + th.map(function (c) { return '<th>' + esc(c.short) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-        BOOK.CRITERIA.map(function (cr) { return '<tr><th scope="row">' + esc(cr.name) + '</th>' + th.map(function (c) { var r = CH[c.n].scorecard[cr.id]; return '<td>' + (r ? '<span class="rating rating--' + (RATING[r.r] || 0) + '" title="' + esc(r.why || '') + '">' + esc(r.r) + '</span>' : '\u2014') + '</td>'; }).join('') + '</tr>'; }).join('') +
-        '</tbody></table></div>' : '<div class="callout"><p class="callout__title">Ratings start with Chapter 2 (Freud)</p>Practise now with the Chapter 1 case \u201cCritique a colleague\u2019s theory\u201d.</div>') +
+        BOOK.CRITERIA.map(function (cr) { return '<tr><th scope="row">' + esc(cr.name) + '</th>' + th.map(function (c) { var r = CH[c.n].scorecard[cr.id]; return '<td>' + (r ? '<span class="rating rating--' + (RATING[r.r] || 0) + '" title="' + esc(r.why || '') + '">' + esc(r.r) + (r.implied ? '*' : '') + '</span>' : '\u2014') + '</td>'; }).join('') + '</tr>'; }).join('') +
+        '</tbody></table></div><p class="muted small">* The book describes this criterion without a single rating word; the rating shown is this app\u2019s reading of that description.</p>' +
+        th.map(function (c) { return '<details class="lens"><summary><span class="lens__n">' + c.n + '</span>' + esc(c.short) + ': why these ratings<span class="lens__show">Show</span></summary><ul>' + BOOK.CRITERIA.map(function (cr) { var r = CH[c.n].scorecard[cr.id]; return r ? '<li><strong>' + esc(cr.name) + ': ' + esc(r.r) + (r.implied ? '*' : '') + '.</strong> ' + richText(r.why || '') + '</li>' : ''; }).join('') + '</ul></details>'; }).join('') : '<div class="callout"><p class="callout__title">Ratings start with Chapter 2 (Freud)</p>Practise now with the Chapter 1 case \u201cCritique a colleague\u2019s theory\u201d.</div>') +
       '<h2>The six criteria</h2><ol class="criteria">' + BOOK.CRITERIA.map(function (cr) { return '<li><h3>' + esc(cr.name) + '</h3><p>' + esc(cr.q) + '</p>' + (cr.note ? '<p class="muted small">' + esc(cr.note) + '</p>' : '') + '</li>'; }).join('') + '</ol>' +
       '<p><a class="btn" href="#/ch/1/drills/criterion">Practise: Which criterion?</a> <a class="btn" href="#/ch/1/cases/evaluate">Case: Critique a theory</a></p></div>';
   };

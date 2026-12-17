@@ -635,3 +635,35 @@ body.presenting{overflow:hidden}
  .sheet__cols{columns:2;column-gap:18pt}.sheet li{margin-bottom:2pt;break-inside:avoid}
  a{color:inherit;text-decoration:none}
 }
+
+/* ---------- Comparison tools: 1.2.0 ---------- */
+.profile dl{margin:0}.profile dt{font:700 .78rem/1.2 var(--sans);text-transform:uppercase;letter-spacing:.06em;color:var(--t-a);margin:14px 0 3px}.profile dd{margin:0}
+.card+.card,.card+p+.card{margin-top:14px}
+.rel{padding-left:1.1em;margin:0 0 6px}.rel li{margin:0 0 6px}
+.rel__h{font:700 .78rem/1.2 var(--sans);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin:14px 0 6px}
+.rel__h--broke-away{color:var(--t-e)}.rel__h--mentor{color:var(--t-b)}.rel__h--follower{color:var(--t-c)}
+.lens .rel__h:first-of-type{margin-top:0}.lens ul{margin:0 0 14px;color:var(--ink-2)}
+.stagechart__in,.life__in{min-width:640px;padding:12px 14px}
+.stagechart__axis,.stagechart__row,.life__axis,.life__row{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;align-items:center}
+.life__axis,.life__row{grid-template-columns:90px minmax(0,1fr)}
+.stagechart__who{font-size:.8rem;line-height:1.25;color:var(--ink-2)}
+.stagechart__axis .stagechart__track{display:grid;grid-template-columns:repeat(8,1fr);height:auto}
+.stagechart__axis .stagechart__track span{font:700 .72rem/1 var(--sans);color:var(--ink-3);padding:4px 0 8px 4px;border-left:1px solid var(--rule)}
+.stagechart__row{border-top:1px solid var(--rule);padding:8px 0}
+.stagechart__track{position:relative;height:46px}
+.stagechart__track--order{display:flex;gap:3px}
+.stg{position:absolute;top:0;bottom:0;border:1px solid transparent;border-radius:8px;padding:0 4px;font:700 .74rem/1.1 var(--sans);color:var(--ink);cursor:pointer;overflow:hidden;text-overflow:ellipsis;box-shadow:inset 0 0 0 1px var(--surface)}
+.stagechart__track--order .stg{position:static;flex:1}
+.stg--a{background:color-mix(in srgb,var(--t-a) 30%,var(--surface))}.stg--b{background:color-mix(in srgb,var(--t-b) 30%,var(--surface))}.stg--c{background:color-mix(in srgb,var(--t-c) 30%,var(--surface))}.stg--d{background:color-mix(in srgb,var(--t-d) 30%,var(--surface))}.stg--e{background:color-mix(in srgb,var(--t-e) 30%,var(--surface))}
+.stg.is-on{border-color:var(--ink);box-shadow:none}
+.stagelist{padding-left:1.3em}.stagelist li{margin:0 0 10px}
+#stage-info p{margin:0 0 6px}
+.life__track{position:relative;height:34px}.life__axis .life__track{height:22px}
+.life__axis .life__track span{position:absolute;top:0;font:700 .7rem/1 var(--sans);color:var(--ink-3);border-left:1px solid var(--rule);padding:2px 0 8px 3px}
+.life__row{border-top:1px solid var(--rule);padding:5px 0;font:600 .86rem/1.2 var(--sans)}
+.life__bar{position:absolute;top:4px;bottom:4px;border-radius:8px;display:flex;align-items:center;padding:0 8px;font:700 .74rem/1 var(--sans);white-space:nowrap;color:var(--ink)}
+.tl-who{display:inline-block;font:700 .68rem/1 var(--sans);padding:3px 7px;border-radius:8px;margin-right:4px;vertical-align:1px;color:var(--ink)}
+.deck__dl{margin:0}.deck__dl dt{font:700 .62em/1.2 var(--sans);text-transform:uppercase;letter-spacing:.08em;color:var(--t-a);margin:0 0 .15em}.deck__dl dd{margin:0 0 .7em;font-size:.86em}
+
+/* links to other apps: 1.3.0 */
+.seealso{--c:var(--t-b)}.seealso ul{list-style:none;padding:0;margin:4px 0 8px}.seealso li{margin:8px 0}.seealso a{font-weight:600}.seealso__ico{width:15px;height:15px;margin-left:4px;vertical-align:-2px}

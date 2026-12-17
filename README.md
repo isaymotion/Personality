@@ -4,7 +4,7 @@ Chapter-by-chapter study companion for Feist, Feist & Roberts' Theories of Perso
 
 **Live site:** https://isaymotion.github.io/personality/ (repo `isaymotion/personality`)
 
-Chapters are added one at a time. **Ready: Chapter 1.** Chapters 2 to 19 show as "Coming soon".
+Chapters are added one at a time. **Ready: Chapters 1 and 2.** Chapters 3 to 19 show as "Coming soon".
 
 ## Features
 
@@ -18,13 +18,15 @@ Chapters are added one at a time. **Ready: Chapter 1.** Chapters 2 to 19 show as
 - **Case lens**: practice vignettes with a notes box and reveal-by-lens model answers. All cases are original practice material, labeled as such.
 - **Theorist** card (from Chapter 2): biography timeline and influences.
 - **Explain it**: open questions to answer aloud, with a model answer, a checklist of points and self-rating.
-- Under each section in Read: **Bookmark**, **Add note** and **Listen**. At the top of Read: **Listen**, **Present** (full-screen slides with discussion prompts, `#/present/N`) and **One-page summary** (printable, `#/sheet/N`).
+- Under each section in Read: **Bookmark**, **Add note** and **Listen**. At the top of Read: **Listen**, **Present** (full-screen slides with discussion prompts, `#/present/N`) and **Summary sheet** (printable, `#/sheet/N`).
 - A missed quiz or exam question links back to its section (`#/ch/N/read/<section id>`).
 
 **Across chapters** (they grow as each chapter is added)
 - **Review**: due and new flashcards from all chapters; **Quiz**: mixed quiz and missed-questions retry; **High-yield** for all chapters.
 - **Compare**: **Theorists** roster by perspective (Table 1.1); **Humanity compass** (the six dimensions; set your own position, then overlay each theorist's position from the chapter's Concept of Humanity section); **Theory scorecard** (each Critique section's rating on the six criteria); **Match game** (Which perspective?; Whose concept? from Chapter 2); **Look-alikes**.
 - **Exam mode** (`#/exam`): timed mixed exam, feedback only after submitting, breakdown by chapter, topic and section. **Progress** (`#/progress`): chapter progress, streak, weak areas, exam history. **Study plan** (`#/plan`): target date, finish-by date per chapter, new cards a day. **Notes and bookmarks** (`#/notes`).
+- **Head-to-head** (`#/versus`), **Stages by age** (`#/stages`), **Influences and timeline** (`#/lineage`) and the **Running case** (`#/case`) are filled by each theorist chapter's `profile`, `stages`, `relations` and `caseLens`.
+- **In your other apps**: `BOOK.LINKS` in `data/book.js` maps a chapter to related chapters in Kaplan Study and the DSM-5-TR app; shown at the end of Read.
 - **Glossary**: the book's full glossary (460 terms), with a filter and A to Z.
 - Standard isaymotion shell: search (`/`), back/forward (`Alt+Left/Right`), Display sheet (text size, theme, colour), What's new, backup export/import/undo, offline copy, installable.
 
@@ -34,7 +36,7 @@ Study content comes only from the book. Items marked `original: true` in the dat
 
 ## Adding the next chapter
 
-1. Create `data/chNN.js` following `data/ch01.js` (`sections`, `terms`, `hy`, `cards` and `quiz` each with a `sec` section id, `explain`, `discuss`, `lookalikes`, `drills`, `match`, `cases`, `diagrams`), plus for theorist chapters `theorist`, `humanity` (`v` from -2 to +2 for each of `det opt tel unc soc uni`, with `why`) and `scorecard` (`r`: very high / high / moderate / low / very low, with `why`). Keep ids stable once published.
+1. Create `data/chNN.js` following `data/ch01.js` (`sections`, `terms`, `hy`, `cards` and `quiz` each with a `sec` section id, `explain`, `discuss`, `lookalikes`, `drills`, `match`, `cases`, `diagrams`), plus for theorist chapters `theorist`, `profile`, `stages`, `relations`, `caseLens`, `humanity` (`v` from -2 to +2 for each of `det opt tel unc soc uni`, with `why`) and `scorecard` (`r`: very high / high / moderate / low / very low, with `why`; add `implied: true` when the book gives no rating word). Keep ids stable once published.
 2. Add `<script src="data/chNN.js"></script>` in `index.html` after `data/ch01.js`, add it to `CORE` in `sw.js`, and set the chapter's `status: 'ready'` in `data/book.js`.
 3. Add a What's new entry, bump the version (below), and run `make_offline_list.py`.
 

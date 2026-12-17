@@ -4,6 +4,25 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.2.0',
+    date: '2026-12-18',
+    title: 'Chapter 2: Freud, plus head-to-head, stages, influences and the running case',
+    items: [
+      { type: 'content', text: 'Chapter 2 reader: Freud\u2019s psychoanalysis in 18 section summaries, from the levels of mental life to the critique and concept of humanity.', href: '#/ch/2' },
+      { type: 'content', text: 'Chapter 2 practice: 70 flashcards, a 40-question quiz, 26 high-yield points, 10 look-alikes, 4 diagrams, 10 Explain it questions and 3 original cases.', href: '#/ch/2/cards' },
+      { type: 'feature', text: 'Mini-trainers: Which defense mechanism?, Which province?, Which stage? and Which anxiety?', href: '#/ch/2/drills' },
+      { type: 'feature', text: 'Theorist card: Freud\u2019s timeline, influences, connections and a Theory at a glance profile. Freud also joins the Humanity compass, the Theory scorecard and the Whose concept? match game.', href: '#/ch/2/theorist' },
+      { type: 'feature', text: 'Head-to-head: theories side by side, aspect by aspect. It starts with Freud and becomes a comparison when Adler is added.', href: '#/versus' },
+      { type: 'feature', text: 'Stages by age: each theorist\u2019s developmental stages on one age line, starting with the psychosexual stages.', href: '#/stages' },
+      { type: 'feature', text: 'Influences and timeline: lifespans, key dates and who taught, joined or broke away from whom.', href: '#/lineage' },
+      { type: 'feature', text: 'Running case: the Chapter 1 patient formulated by each theorist in turn, starting with a Freudian reading.', href: '#/case' },
+      { type: 'feature', text: 'In your other apps: the end of each chapter\u2019s Read page links to the matching Kaplan Study and DSM-5-TR chapters, and the menu now lists the other apps.' },
+      { type: 'update', text: 'Theory scorecard: the reason for each rating is now shown under the table.', href: '#/scorecard' },
+      { type: 'update', text: 'Tagalog: the study menu and chapter tools now have Tagalog names when the language is set to Tagalog (draft wording).' },
+      { type: 'update', text: 'Presenter mode: long lists are split across slides. The printable page is now called Summary sheet.' }
+    ]
+  },
+  {
     version: '1.1.0',
     date: '2026-12-18',
     title: 'Study tools: exam mode, progress, Explain it, presenter, notes, listen and a study plan',
@@ -15,7 +34,7 @@ window.APP_CHANGELOG = [
       { type: 'feature', text: 'Presenter mode: turn a chapter into full-screen slides with discussion prompts for a resident-led session. Open a chapter and choose Present.', href: '#/present/1' },
       { type: 'feature', text: 'Notes and bookmarks: bookmark a section or write a note under it; both are included in the backup.', href: '#/notes' },
       { type: 'feature', text: 'Listen mode: have a chapter or its high-yield points read aloud by your device\u2019s voice, with speed control.' },
-      { type: 'feature', text: 'One-page summary: a printable sheet of each chapter\u2019s high-yield points and look-alikes.', href: '#/sheet/1' },
+      { type: 'feature', text: 'Summary sheet: a printable page of each chapter\u2019s high-yield points and look-alikes.', href: '#/sheet/1' },
       { type: 'feature', text: 'Study plan: set a target date to get a finish-by date for each chapter, and choose how many new cards you see a day.', href: '#/plan' }
     ]
   },

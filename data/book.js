@@ -9,7 +9,7 @@ window.BOOK = {
   authors: 'Jess Feist, Gregory J. Feist & Tomi-Ann Roberts',
   CHAPTERS: [
     { n: 1, part: 'I', title: 'Introduction to Personality Theory', short: 'Introduction', theorist: '', status: 'ready' },
-    { n: 2, part: 'II', title: 'Freud: Psychoanalysis', short: 'Freud', theorist: 'Freud', status: 'soon' },
+    { n: 2, part: 'II', title: 'Freud: Psychoanalysis', short: 'Freud', theorist: 'Freud', status: 'ready' },
     { n: 3, part: 'II', title: 'Adler: Individual Psychology', short: 'Adler', theorist: 'Adler', status: 'soon' },
     { n: 4, part: 'II', title: 'Jung: Analytical Psychology', short: 'Jung', theorist: 'Jung', status: 'soon' },
     { n: 5, part: 'II', title: 'Klein: Object Relations Theory', short: 'Klein', theorist: 'Klein', status: 'soon' },
@@ -83,3 +83,19 @@ window.BOOK = {
     { id: 'parsimonious', name: 'Is parsimonious', q: 'All else equal, is it the simpler explanation?', note: 'The law of parsimony.' }
   ]
 };
+
+/* Links from a chapter to related chapters in the other isaymotion apps ("In your other apps" at the end of Read).
+   Key = chapter number here. app = display name, href = full URL, t = what is there. Checked against those repos in December 2026. */
+(function () {
+  var K = 'https://isaymotion.github.io/KaplanStudy/#/c/', D = 'https://isaymotion.github.io/DSMVapp/#/c/';
+  function k(id, t) { return { app: 'Kaplan Study', href: K + id + '/guide', t: t }; }
+  var others = k('ch34-9', 'Kaplan 34.4d: other psychodynamic schools'), learn = k('ch34-1', 'Kaplan 34.1a: Piaget, attachment and learning theory');
+  window.BOOK.LINKS = {
+    1: [k('ch19', 'Kaplan 19: personality disorders'), { app: 'DSM-5-TR Study Companion', href: D + 'ch18/guide', t: 'DSM-5-TR: personality disorders' }],
+    2: [k('ch34-6', 'Kaplan 34.4a: Freud, from dreams to the psychosexual stages'), k('ch34-7', 'Kaplan 34.4b: Freud, ego psychology, defenses and transference'), k('ch23-1', 'Kaplan 23.1: psychoanalysis and psychoanalytic psychotherapy')],
+    3: [others], 4: [others], 5: [others, learn], 6: [others],
+    7: [k('ch34-8', 'Kaplan 34.4c: Erik Erikson and the life cycle')],
+    8: [others], 9: [others], 10: [others], 12: [others], 13: [others],
+    16: [learn, others]
+  };
+})();
