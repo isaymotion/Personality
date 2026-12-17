@@ -1,0 +1,582 @@
+/* Study tools for the Personality Theories Trainer. Loaded BEFORE js/app.js; app.js calls window.PTT_TOOLS(api) once.
+   Routes: #/exam[/run|/result]  #/progress  #/plan  #/explain  #/notes  #/present/N[/slide]  #/sheet/N
+   Chapter tab: #/ch/N/explain.  Deep link to a section: #/ch/N/read/<section id>.
+   Storage (under the app prefix): stats, days, exams, explain, notes, marks, plan, newPerDay, listen. */
+window.PTT_TOOLS = function (A) {
+  'use strict';
+  var VIEWS = A.VIEWS, AFTER = A.AFTER, TITLES = A.TITLES, CH_VIEW = A.CH_VIEW, CH = A.CH, BOOK = A.BOOK, EXT = A.EXT;
+  var store = A.store, esc = A.esc, rich = A.richText, plain = A.plainText, head = A.head, icon = A.icon, meter = A.meter, plural = A.plural, main = A.main;
+
+  /* ----- icons + menu entries ----- */
+  A.ICONS.timer = '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 3h5M12 3v3"/>';
+  A.ICONS.target = '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12h.01"/>';
+  A.ICONS.pencil = '<path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.5zM14.5 6l3 3"/>';
+  A.ICONS.bookmark = '<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>';
+  A.ICONS.speak = '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>';
+  A.ICONS.slides = '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/>';
+  A.ICONS.sheet = '<path d="M7 8V3.5h10V8M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-6A1.5 1.5 0 0 1 5 8h14a1.5 1.5 0 0 1 1.5 1.5v6A1.5 1.5 0 0 1 19 17h-2M7 13.5h10v7H7z"/>';
+  function addNav(after, entry) {
+    for (var i = 0; i < A.NAV.length; i++) if (A.NAV[i].href === after) { A.NAV.splice(i + 1, 0, entry); return; }
+    A.NAV.push(entry);
+  }
+  addNav('#/quiz', { label: 'Exam mode', href: '#/exam', icon: 'timer', group: 'Study', meta: 'Timed mixed exam' });
+  addNav('#/hy', { label: 'Progress', href: '#/progress', icon: 'target', group: 'Study', tile: false });
+  addNav('#/progress', { label: 'Study plan', href: '#/plan', icon: 'calendar', group: 'Study', tile: false });
+  addNav('#/trainers', { label: 'Explain it', href: '#/explain', icon: 'pencil', group: 'Practice', meta: 'Say it in your own words' });
+  addNav('#/glossary', { label: 'Notes and bookmarks', href: '#/notes', icon: 'bookmark', group: 'Reference', tile: false });
+  TITLES.present = 'Presenter'; TITLES.sheet = 'One-page summary'; TITLES.exam = 'Exam mode';
+
+  /* ----- small helpers ----- */
+  function rc() { return A.readyChapters(); }
+  function secOf(n, id) { var d = CH[n], i; if (!d) return null; for (i = 0; i < d.sections.length; i++) if (d.sections[i].id === id) return d.sections[i]; return null; }
+  function secHref(n, id) { return '#/ch/' + n + '/read/' + encodeURIComponent(id); }
+  function dayToDate(dn) { return new Date(dn * 86400000 + new Date().getTimezoneOffset() * 60000 + 43200000); }
+  function fmtDay(dn, year) { try { return dayToDate(dn).toLocaleDateString(undefined, year ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' }); } catch (e) { return String(dn); } }
+  function isoToDay(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000) : null; }
+  function mmss(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  function pct(a, b) { return b ? Math.round(100 * a / b) : 0; }
+  function dot(t) { return /[.?!]$/.test(t) ? t : t + '.'; }
+  function obj(k) { return store.get(k, {}) || {}; }
+
+  /* ===== Activity (study streak) and per-question statistics ===== */
+  function active() {
+    var d = obj('days'), t = A.today();
+    if (d[t]) return;
+    d[t] = 1;
+    var ks = Object.keys(d);
+    if (ks.length > 400) ks.sort(function (a, b) { return a - b; }).slice(0, ks.length - 400).forEach(function (k) { delete d[k]; });
+    store.set('days', d);
+  }
+  function streak() { var d = obj('days'), t = A.today(), n = 0; if (!d[t]) t--; while (d[t]) { n++; t--; } return n; }
+  function stat(it, ok) {
+    if (!it || !it.key || it.ch == null) return;
+    var s = obj('stats'), v = s[it.key] || [0, 0];
+    v[1]++; if (ok) v[0]++;
+    s[it.key] = v; store.set('stats', s);
+  }
+  EXT.active = active;
+  EXT.answered = function (it, ok, kind) { active(); if (kind === 'quiz') stat(it, ok); };
+  EXT.verdict = function (it, ok) {
+    var s = !ok && it.sec && it.ch != null ? secOf(it.ch, it.sec) : null;
+    return s ? '<p class="reread"><a href="' + secHref(it.ch, s.id) + '">' + icon('book', 'reread__ico') + 'Re-read: ' + esc(s.h) + '</a></p>' : '';
+  };
+  EXT.missedLink = function (it) {
+    var s = it.sec && it.ch != null ? secOf(it.ch, it.sec) : null;
+    return s ? ' <a class="reread-inline" href="' + secHref(it.ch, s.id) + '">Re-read \u201c' + esc(s.h) + '\u201d</a>' : '';
+  };
+  /* Sections ranked by quiz accuracy (needs at least 2 answers in the section). */
+  function sectionStats() {
+    var st = obj('stats'), out = [];
+    rc().forEach(function (c) {
+      var by = {};
+      (CH[c.n].quiz || []).forEach(function (q) {
+        var v = st['ch' + c.n + '/' + q.id]; if (!v || !q.sec) return;
+        var b = by[q.sec] = by[q.sec] || [0, 0]; b[0] += v[0]; b[1] += v[1];
+      });
+      Object.keys(by).forEach(function (sid) { var s = secOf(c.n, sid); if (s && by[sid][1] >= 2) out.push({ n: c.n, sec: s, right: by[sid][0], total: by[sid][1], pct: pct(by[sid][0], by[sid][1]) }); });
+    });
+    return out.sort(function (a, b) { return a.pct - b.pct; });
+  }
+  function weakAreas() { return sectionStats().filter(function (x) { return x.pct < 70; }); }
+
+  /* ===== Reading view extras: bookmark, note, listen; chapter action bar; deep link to a section ===== */
+  var TTS = 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
+  EXT.chActions = function (n) {
+    return '<div class="ch-actions no-print">' +
+      (TTS ? '<button type="button" class="chipbtn" data-listen-ch="' + n + '">' + icon('speak', 'chipbtn__ico') + 'Listen</button>' : '') +
+      '<a class="chipbtn" href="#/present/' + n + '">' + icon('slides', 'chipbtn__ico') + 'Present</a>' +
+      '<a class="chipbtn" href="#/sheet/' + n + '">' + icon('sheet', 'chipbtn__ico') + 'One-page summary</a></div>';
+  };
+  EXT.sec = function (n, s) {
+    var k = 'ch' + n + '/' + s.id, marked = !!obj('marks')[k], note = obj('notes')[k] || '';
+    return '<div class="sec-tools no-print">' +
+      '<button type="button" class="chipbtn" data-mark="' + esc(k) + '" aria-pressed="' + marked + '">' + icon('bookmark', 'chipbtn__ico') + '<span>' + (marked ? 'Bookmarked' : 'Bookmark') + '</span></button>' +
+      '<button type="button" class="chipbtn" data-note-toggle="' + esc(k) + '" aria-expanded="' + !!note + '">' + icon('pencil', 'chipbtn__ico') + (note ? 'Your note' : 'Add note') + '</button>' +
+      (TTS ? '<button type="button" class="chipbtn" data-listen-sec="' + n + '/' + esc(s.id) + '">' + icon('speak', 'chipbtn__ico') + 'Listen</button>' : '') + '</div>' +
+      '<label class="field sec-note"' + (note ? '' : ' hidden') + '><span>Your note on this section (saved on this device)</span><textarea rows="3" data-note="' + esc(k) + '">' + esc(note) + '</textarea></label>';
+  };
+  EXT.afterCh = function (n, tab, id) {
+    if (tab === 'read' && id) window.setTimeout(function () { var el = document.getElementById('sec-' + id); if (el) el.scrollIntoView({ block: 'start' }); }, 80);
+  };
+  main.addEventListener('click', function (e) {
+    if (!e.target.closest) return;
+    var b = e.target.closest('[data-mark]');
+    if (b) {
+      var m = obj('marks'), k = b.getAttribute('data-mark');
+      if (m[k]) delete m[k]; else m[k] = A.today();
+      store.set('marks', m);
+      if (b.hasAttribute('data-mark-remove')) { A.route({ keepScroll: true }); return; }
+      b.setAttribute('aria-pressed', String(!!m[k])); var sp = b.querySelector('span'); if (sp) sp.textContent = m[k] ? 'Bookmarked' : 'Bookmark';
+      return;
+    }
+    b = e.target.closest('[data-note-toggle]');
+    if (b) {
+      var f = b.parentNode.nextElementSibling;
+      if (f && f.classList.contains('sec-note')) { f.hidden = !f.hidden; b.setAttribute('aria-expanded', String(!f.hidden)); if (!f.hidden) f.querySelector('textarea').focus(); }
+      return;
+    }
+    b = e.target.closest('[data-listen-ch]'); if (b) { listenChapter(+b.getAttribute('data-listen-ch')); return; }
+    b = e.target.closest('[data-listen-sec]'); if (b) { var p = b.getAttribute('data-listen-sec').split('/'); listenChapter(+p[0], p.slice(1).join('/')); return; }
+    b = e.target.closest('[data-listen-hy]'); if (b) { listenHY(+b.getAttribute('data-listen-hy')); return; }
+    b = e.target.closest('[data-print]'); if (b) { window.print(); return; }
+    b = e.target.closest('[data-notes-export]'); if (b) { exportNotes(); return; }
+  });
+  main.addEventListener('input', function (e) {
+    var k = e.target.getAttribute && e.target.getAttribute('data-note');
+    if (!k) return;
+    var n = obj('notes'); if (e.target.value.trim()) n[k] = e.target.value; else delete n[k];
+    store.set('notes', n);
+  });
+
+  /* ===== Notes and bookmarks ===== */
+  function keyParts(k) { var m = /^ch(\d+)\/(.+)$/.exec(k); return m ? { n: +m[1], sec: secOf(+m[1], m[2]) } : null; }
+  function noteList() {
+    var notes = obj('notes'), out = [];
+    Object.keys(notes).forEach(function (k) { var p = keyParts(k); if (p && p.sec) out.push({ k: k, n: p.n, sec: p.sec, text: notes[k] }); });
+    return out.sort(function (a, b) { return a.n - b.n; });
+  }
+  VIEWS.notes = function () {
+    var marks = obj('marks'), ml = [], nl = noteList(), cn = obj('caseNotes'), cl = [];
+    Object.keys(marks).forEach(function (k) { var p = keyParts(k); if (p && p.sec) ml.push({ k: k, n: p.n, sec: p.sec }); });
+    ml.sort(function (a, b) { return a.n - b.n; });
+    Object.keys(cn).forEach(function (k) {
+      var m = /^ch(\d+)\/(.+)$/.exec(k); if (!m || !CH[+m[1]] || !String(cn[k]).trim()) return;
+      (CH[+m[1]].cases || []).forEach(function (c) { if (c.id === m[2]) cl.push({ n: +m[1], c: c, text: cn[k] }); });
+    });
+    var h = head('Notes and bookmarks', 'Sections you bookmarked and the notes you wrote. They are saved on this device and included in the backup.');
+    if (!ml.length && !nl.length && !cl.length) return h + '<div class="empty"><h2>Nothing saved yet</h2><p>Open a chapter\u2019s Read tool and use <strong>Bookmark</strong> or <strong>Add note</strong> under any section.</p><p><a class="btn btn--solid" href="#/chapters">Open chapters</a></p></div></div>';
+    return h +
+      (ml.length ? '<h2>Bookmarks</h2>' + ml.map(function (x) {
+        return '<div class="note-row"><a href="' + secHref(x.n, x.sec.id) + '"><span class="eyebrow">Chapter ' + x.n + ' \u00b7 p. ' + esc(x.sec.p) + '</span><strong>' + esc(x.sec.h) + '</strong></a><button type="button" class="chipbtn" data-mark="' + esc(x.k) + '" data-mark-remove aria-label="Remove bookmark: ' + esc(x.sec.h) + '">Remove</button></div>';
+      }).join('') : '') +
+      (nl.length ? '<h2>Section notes</h2>' + nl.map(function (x) {
+        return '<div class="card note-card"><p class="eyebrow">Chapter ' + x.n + ' \u00b7 <a href="' + secHref(x.n, x.sec.id) + '">' + esc(x.sec.h) + '</a></p><label class="field"><span class="sr-only">Note on ' + esc(x.sec.h) + '</span><textarea rows="3" data-note="' + esc(x.k) + '">' + esc(x.text) + '</textarea></label></div>';
+      }).join('') : '') +
+      (cl.length ? '<h2>Case formulations</h2>' + cl.map(function (x) {
+        return '<div class="card note-card"><p class="eyebrow">Chapter ' + x.n + ' \u00b7 <a href="#/ch/' + x.n + '/cases/' + esc(x.c.id) + '">' + esc(x.c.title) + '</a></p><p class="pre">' + esc(x.text) + '</p></div>';
+      }).join('') : '') +
+      '<p class="no-print"><button type="button" class="btn" data-notes-export>Download notes as a text file</button></p></div>';
+  };
+  function exportNotes() {
+    var lines = [BOOK.title + ' \u2014 my notes', ''];
+    noteList().forEach(function (x) { lines.push('Chapter ' + x.n + ' \u00b7 ' + x.sec.h + ' (p. ' + x.sec.p + ')', x.text, ''); });
+    var cn = obj('caseNotes');
+    Object.keys(cn).forEach(function (k) { if (String(cn[k]).trim()) lines.push('Case formulation \u00b7 ' + k, cn[k], ''); });
+    try {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/plain' }));
+      a.download = 'personality-notes.txt'; document.body.appendChild(a); a.click();
+      window.setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    } catch (e) { /* download unavailable */ }
+  }
+
+  /* ===== Listen mode (the device's built-in voice; works offline where the device has an offline voice) ===== */
+  var L = null, lbar = null, ltoken = 0;
+  function sentences(txt) {
+    var raw = String(txt).match(/[^.!?]+[.!?]+["')\u201d\u2019]*\s*|[^.!?]+$/g) || [], out = [], buf = '';
+    raw.forEach(function (r) { buf += r; if (buf.trim().length >= 40) { out.push(buf.trim()); buf = ''; } });
+    if (buf.trim()) out.push(buf.trim());
+    return out;
+  }
+  function segFor(s) {
+    var txt = [s.h + '.'].concat(s.body.map(plain));
+    if (s.points && s.points.length) txt = txt.concat(['Key points.'], s.points.map(plain));
+    var sent = []; txt.forEach(function (t) { sent = sent.concat(sentences(t)); });
+    return { id: s.id, h: s.h, sent: sent };
+  }
+  function listenChapter(n, fromSec) {
+    var d = CH[n]; if (!d || !TTS) return;
+    var segs = d.sections.map(segFor), si = 0;
+    if (fromSec) segs.forEach(function (g, i) { if (g.id === fromSec) si = i; });
+    startListen({ n: n, label: 'Chapter ' + n, segs: segs, si: si, ki: 0 });
+  }
+  function listenHY(n) {
+    var d = CH[n]; if (!d || !TTS) return;
+    startListen({ n: n, label: 'Chapter ' + n + ' high-yield', segs: d.hy.map(function (h, i) { return { id: null, h: (i + 1) + '. ' + h.t, sent: sentences(dot(h.t) + ' ' + plain(h.d)) }; }), si: 0, ki: 0 });
+  }
+  function voice() {
+    var vs = [], pref = (obj('listen').voice || '');
+    try { vs = window.speechSynthesis.getVoices() || []; } catch (e) {}
+    var en = vs.filter(function (v) { return /^en/i.test(v.lang); }), i;
+    for (i = 0; i < en.length; i++) if (en[i].name === pref) return en[i];
+    for (i = 0; i < en.length; i++) if (en[i].default) return en[i];
+    return en[0] || null;
+  }
+  function startListen(state) {
+    stopListen(true);
+    L = state; L.playing = true; L.rate = +obj('listen').rate || 1;
+    if (!lbar) {
+      lbar = document.createElement('div'); lbar.className = 'listenbar no-print'; lbar.setAttribute('role', 'region'); lbar.setAttribute('aria-label', 'Listen mode');
+      document.body.appendChild(lbar);
+      lbar.addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('[data-l]'); if (!b || !L) return;
+        var a = b.getAttribute('data-l');
+        if (a === 'toggle') { L.playing = !L.playing; if (L.playing) speak(); else { ltoken++; window.speechSynthesis.cancel(); } paintListen(); }
+        else if (a === 'prev') { L.si = Math.max(0, L.ki > 1 ? L.si : L.si - 1); L.ki = 0; L.playing = true; speak(); paintListen(); }
+        else if (a === 'next') { if (L.si + 1 < L.segs.length) { L.si++; L.ki = 0; L.playing = true; speak(); paintListen(); } else stopListen(); }
+        else if (a === 'stop') stopListen();
+      });
+      lbar.addEventListener('change', function (e) {
+        if (e.target.name !== 'lrate' || !L) return;
+        L.rate = +e.target.value || 1; var o = obj('listen'); o.rate = L.rate; store.set('listen', o);
+        if (L.playing) speak();
+      });
+    }
+    lbar.hidden = false; document.body.classList.add('listening');
+    paintListen(); speak();
+  }
+  function paintListen() {
+    if (!lbar || !L) return;
+    var g = L.segs[L.si], rates = [0.8, 1, 1.2, 1.5];
+    lbar.innerHTML = '<div class="listenbar__txt"><span class="listenbar__k">' + esc(L.label) + ' \u00b7 ' + (L.si + 1) + ' of ' + L.segs.length + '</span><span class="listenbar__t">' + esc(g ? g.h : '') + '</span></div>' +
+      '<div class="listenbar__ctl"><button type="button" class="lbtn" data-l="prev" aria-label="Previous section"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M19 5l-9 7 9 7z" fill="currentColor"/></svg></button>' +
+      '<button type="button" class="lbtn listenbar__play" data-l="toggle" aria-label="' + (L.playing ? 'Pause' : 'Play') + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + (L.playing ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/>' : '<path d="M8 5v14l11-7z" fill="currentColor"/>') + '</svg></button>' +
+      '<button type="button" class="lbtn" data-l="next" aria-label="Next section"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5v14M5 5l9 7-9 7z" fill="currentColor"/></svg></button>' +
+      '<label class="listenbar__rate"><span class="sr-only">Speed</span><select name="lrate">' + rates.map(function (r) { return '<option value="' + r + '"' + (r === L.rate ? ' selected' : '') + '>' + r + '\u00d7</option>'; }).join('') + '</select></label>' +
+      '<button type="button" class="lbtn" data-l="stop" aria-label="Stop listening"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>';
+    var old = main.querySelector('.sec.is-speaking'); if (old) old.classList.remove('is-speaking');
+    if (g && g.id) { var el = document.getElementById('sec-' + g.id); if (el) el.classList.add('is-speaking'); }
+  }
+  function speak() {
+    if (!L) return;
+    var g = L.segs[L.si];
+    if (!g) { stopListen(); return; }
+    if (L.ki >= g.sent.length) { L.si++; L.ki = 0; if (L.si >= L.segs.length) { stopListen(); return; } paintListen(); g = L.segs[L.si]; }
+    var my = ++ltoken, u;
+    try {
+      window.speechSynthesis.cancel();
+      u = new window.SpeechSynthesisUtterance(g.sent[L.ki]);
+      var v = voice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en';
+      u.rate = L.rate;
+      u.onend = function () { if (my !== ltoken || !L || !L.playing) return; L.ki++; speak(); };
+      u.onerror = function (ev) { if (my !== ltoken || !L) return; if (ev && (ev.error === 'interrupted' || ev.error === 'canceled')) return; L.playing = false; paintListen(); };
+      window.speechSynthesis.speak(u);
+    } catch (e) { stopListen(); }
+  }
+  function stopListen(quiet) {
+    ltoken++;
+    try { if (TTS) window.speechSynthesis.cancel(); } catch (e) {}
+    L = null;
+    if (lbar && !quiet) lbar.hidden = true;
+    if (!quiet) document.body.classList.remove('listening');
+    var old = main.querySelector('.sec.is-speaking'); if (old) old.classList.remove('is-speaking');
+  }
+  window.addEventListener('pagehide', function () { stopListen(); });
+  window.addEventListener('hashchange', function () {
+    if (L && location.hash.indexOf('#/ch/' + L.n) !== 0) stopListen();
+    if (location.hash.indexOf('#/present/') !== 0) leavePresent();
+    if (location.hash.indexOf('#/exam/run') !== 0) stopClock();
+  });
+
+  /* ===== Explain it (free recall with a model answer and self-rating) ===== */
+  var RATES = [['Missed it', 'bad'], ['Partly', 'mid'], ['Got it', 'good']];
+  function explainBlock(n, x) {
+    var k = 'ch' + n + '/' + x.id, r = obj('explain')[k], s = x.sec ? secOf(n, x.sec) : null;
+    return '<article class="explain" data-explain="' + esc(k) + '"><h3>' + rich(x.q) + '</h3>' +
+      '<label class="field"><span>Say it aloud, or type your answer (practice box, not saved)</span><textarea rows="3"></textarea></label>' +
+      '<details class="lens"><summary><span class="lens__n">\u2713</span>Model answer<span class="lens__show">Reveal</span></summary>' +
+      '<p>' + rich(x.a) + '</p><p class="explain__k">A good answer covers:</p><ul class="explain__pts">' + x.points.map(function (p) { return '<li><label><input type="checkbox"> <span>' + rich(p) + '</span></label></li>'; }).join('') + '</ul>' +
+      (s ? '<p><a href="' + secHref(n, s.id) + '">Re-read: ' + esc(s.h) + '</a></p>' : '') +
+      '<div class="explain__rate" role="group" aria-label="How did you do?"><span>How did you do?</span>' + RATES.map(function (o, i) {
+        return '<button type="button" class="filter xrate xrate--' + o[1] + '" data-xrate="' + i + '" aria-pressed="' + (r && r.r === i) + '">' + o[0] + '</button>';
+      }).join('') + '</div></details></article>';
+  }
+  function explainTally(chs) {
+    var e = obj('explain'), tot = 0, got = 0;
+    chs.forEach(function (n) { (CH[n].explain || []).forEach(function (x) { tot++; var r = e['ch' + n + '/' + x.id]; if (r && r.r === 2) got++; }); });
+    return { tot: tot, got: got };
+  }
+  CH_VIEW.explain = function (n, d) {
+    var t = explainTally([n]);
+    return '<p class="muted">Answer in your own words before you look. <span data-explain-tally>' + t.got + ' of ' + t.tot + '</span> marked \u201cGot it\u201d.</p>' + d.explain.map(function (x) { return explainBlock(n, x); }).join('');
+  };
+  VIEWS.explain = function () {
+    var chs = rc().filter(function (c) { return CH[c.n].explain && CH[c.n].explain.length; }), t = explainTally(chs.map(function (c) { return c.n; }));
+    return head('Explain it', 'Open questions to answer aloud, as in an oral exam or case conference. Reveal the model answer, tick what you covered, then rate yourself. <span data-explain-tally>' + t.got + ' of ' + t.tot + '</span> marked \u201cGot it\u201d.') +
+      chs.map(function (c) { return '<h2 class="part-h">Chapter ' + c.n + ' \u00b7 ' + esc(c.short) + '</h2>' + CH[c.n].explain.map(function (x) { return explainBlock(c.n, x); }).join(''); }).join('') + '</div>';
+  };
+  main.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-xrate]'); if (!b) return;
+    var art = b.closest('[data-explain]'), k = art.getAttribute('data-explain'), o = obj('explain'), v = +b.getAttribute('data-xrate');
+    o[k] = { r: v, d: A.today() }; store.set('explain', o); active();
+    var bs = art.querySelectorAll('[data-xrate]'); for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', String(bs[i] === b));
+    var tl = main.querySelector('[data-explain-tally]'), p = A.parts();
+    if (tl) { var chs = p[0] === 'ch' ? [+p[1]] : rc().map(function (c) { return c.n; }), t = explainTally(chs.filter(function (n) { return CH[n] && CH[n].explain; })); tl.textContent = t.got + ' of ' + t.tot; }
+  });
+
+  /* ===== Exam mode ===== */
+  var EX = null, clock = null;
+  function stopClock() { if (clock) { window.clearInterval(clock); clock = null; } }
+  function examHistory() { return store.get('exams', []) || []; }
+  VIEWS.exam = function (mode) {
+    if (mode === 'run') return EX && !EX.done ? '<div class="wrap page"><div id="exam"></div></div>' : examSetup();
+    if (mode === 'result') return EX && EX.done ? examResult() : examSetup();
+    return examSetup();
+  };
+  function examSetup() {
+    var chs = rc(), o = obj('examOpts'), total = 0, hist = examHistory();
+    chs.forEach(function (c) { total += (CH[c.n].quiz || []).length; });
+    function seg(name, opts, cur) { return '<span class="seg" role="radiogroup">' + opts.map(function (x) { return '<label><input type="radio" name="' + name + '" value="' + x[0] + '"' + (String(x[0]) === String(cur) ? ' checked' : '') + '><span>' + x[1] + '</span></label>'; }).join('') + '</span>'; }
+    return head('Exam mode', 'A timed, mixed exam with no feedback until you submit. Afterwards you get a breakdown by chapter and topic, and links back to the sections you missed.') +
+      '<form class="card exam-setup" data-exam-setup><fieldset><legend>Chapters</legend><div class="exam-chs">' + chs.map(function (c) {
+        return '<label class="check"><input type="checkbox" name="ch" value="' + c.n + '" checked> <span>Ch. ' + c.n + ' \u00b7 ' + esc(c.short) + ' <span class="muted">(' + (CH[c.n].quiz || []).length + ')</span></span></label>';
+      }).join('') + '</div></fieldset>' +
+      '<fieldset><legend>Number of questions</legend>' + seg('count', [[10, '10'], [20, '20'], [30, '30'], [0, 'All']], o.count == null ? 20 : o.count) + '</fieldset>' +
+      '<fieldset><legend>Time per question</legend>' + seg('secs', [[45, '45 s'], [60, '60 s'], [90, '90 s'], [0, 'Untimed']], o.secs == null ? 60 : o.secs) + '</fieldset>' +
+      '<p class="muted small">' + total + ' questions available from ' + plural(chs.length, 'chapter') + '.</p>' +
+      '<p><button type="submit" class="btn btn--solid">Start exam</button></p></form>' +
+      (hist.length ? '<h2>Past exams</h2>' + historyTable(hist) : '') + '</div>';
+  }
+  function historyTable(hist) {
+    return '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Score</th><th>Questions</th><th>Time</th></tr></thead><tbody>' + hist.slice(0, 10).map(function (h) {
+      return '<tr><td>' + esc(fmtDay(h.d, true)) + '</td><td><strong>' + pct(h.r, h.n) + '%</strong></td><td>' + h.r + ' / ' + h.n + '</td><td>' + mmss(h.s) + (h.lim ? ' of ' + mmss(h.lim) : '') + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+  }
+  main.addEventListener('submit', function (e) {
+    var f = e.target;
+    if (f.hasAttribute && f.hasAttribute('data-exam-setup')) {
+      e.preventDefault();
+      var chs = [], bx = f.querySelectorAll('input[name="ch"]:checked'), i;
+      for (i = 0; i < bx.length; i++) chs.push(+bx[i].value);
+      if (!chs.length) return;
+      var count = +(f.querySelector('input[name="count"]:checked') || {}).value || 0, secs = +(f.querySelector('input[name="secs"]:checked') || {}).value || 0;
+      store.set('examOpts', { count: count, secs: secs });
+      var items = A.quizItems(chs); if (count) items = items.slice(0, count);
+      items.forEach(function (it) { it._order = A.shuffle(it.options.map(function (x, k) { return k; })); });
+      EX = { items: items, ans: items.map(function () { return null; }), flag: {}, i: 0, start: Date.now(), limit: secs ? secs * items.length : 0, done: false, chs: chs, confirm: false };
+      location.hash = '#/exam/run';
+    } else if (f.hasAttribute && f.hasAttribute('data-plan-form')) {
+      e.preventDefault();
+      var v = f.querySelector('input[name="target"]').value, dn = isoToDay(v);
+      if (dn == null || dn <= A.today()) { var m = f.querySelector('[data-plan-msg]'); if (m) m.textContent = 'Choose a date after today.'; return; }
+      store.set('plan', { target: v, start: A.today() }); A.route({ keepScroll: true });
+    }
+  });
+  AFTER.exam = function (mode) {
+    stopClock();
+    if (mode !== 'run' || !EX || EX.done) return;
+    paintExam();
+    clock = window.setInterval(function () {
+      if (!EX || EX.done) { stopClock(); return; }
+      var el = document.getElementById('exam-clock'); if (!el) return;
+      var used = (Date.now() - EX.start) / 1000;
+      if (EX.limit && used >= EX.limit) { finishExam(); return; }
+      el.textContent = EX.limit ? mmss(EX.limit - used) + ' left' : mmss(used);
+      if (EX.limit && EX.limit - used <= 60) el.classList.add('is-low');
+    }, 500);
+  };
+  function paintExam() {
+    var el = document.getElementById('exam'); if (!el || !EX) return;
+    var it = EX.items[EX.i], n = EX.items.length, left = EX.ans.filter(function (a) { return a === null; }).length, used = (Date.now() - EX.start) / 1000;
+    el.innerHTML = '<div class="q-card exam"><div class="q-card__top"><span>Question ' + (EX.i + 1) + ' of ' + n + '</span><span id="exam-clock" class="exam__clock" aria-label="Time">' + (EX.limit ? mmss(EX.limit - used) + ' left' : mmss(used)) + '</span></div>' +
+      '<div class="q-bar">' + meter(pct(n - left, n)) + '</div>' +
+      '<p class="q-card__q">' + rich(it.prompt) + '</p><div class="opts" role="group" aria-label="Answers">' + it._order.map(function (k, pos) {
+        return '<button type="button" class="opt' + (EX.ans[EX.i] === k ? ' is-picked' : '') + '" data-xopt="' + k + '" aria-pressed="' + (EX.ans[EX.i] === k) + '"><span class="opt__k">' + (pos + 1) + '</span><span>' + esc(it.options[k]) + '</span></button>';
+      }).join('') + '</div>' +
+      '<div class="exam__nav"><button type="button" class="btn" data-x="prev"' + (EX.i === 0 ? ' disabled' : '') + '>Back</button>' +
+      '<button type="button" class="btn" data-x="flag" aria-pressed="' + !!EX.flag[EX.i] + '">' + (EX.flag[EX.i] ? 'Flagged' : 'Flag') + '</button>' +
+      (EX.i + 1 < n ? '<button type="button" class="btn btn--solid" data-x="next">Next</button>' : '<button type="button" class="btn btn--solid" data-x="submit">Submit</button>') + '</div>' +
+      '<div class="exam__grid" role="group" aria-label="Jump to a question">' + EX.items.map(function (x, i) {
+        return '<button type="button" class="exam__n' + (i === EX.i ? ' is-on' : '') + (EX.ans[i] !== null ? ' is-done' : '') + (EX.flag[i] ? ' is-flag' : '') + '" data-xgo="' + i + '" aria-label="Question ' + (i + 1) + (EX.ans[i] !== null ? ', answered' : ', not answered') + (EX.flag[i] ? ', flagged' : '') + '">' + (i + 1) + '</button>';
+      }).join('') + '</div>' +
+      '<p class="exam__end">' + (EX.confirm ? '<span role="status">' + (left ? plural(left, 'question') + ' not answered. ' : '') + 'Submit the exam?</span> <button type="button" class="btn btn--solid" data-x="submit-yes">Yes, submit</button> <button type="button" class="btn" data-x="submit-no">Keep working</button>'
+        : (EX.i + 1 < n ? '<button type="button" class="btn" data-x="submit">Submit exam</button>' : '')) + '</p></div>';
+  }
+  main.addEventListener('click', function (e) {
+    if (!EX || EX.done || !e.target.closest || !document.getElementById('exam')) return;
+    var o = e.target.closest('[data-xopt]');
+    if (o) { var k = +o.getAttribute('data-xopt'); EX.ans[EX.i] = EX.ans[EX.i] === k ? null : k; paintExam(); var again = main.querySelector('[data-xopt="' + k + '"]'); if (again) again.focus(); return; }
+    var g = e.target.closest('[data-xgo]'); if (g) { EX.i = +g.getAttribute('data-xgo'); EX.confirm = false; paintExam(); return; }
+    var b = e.target.closest('[data-x]'); if (!b) return;
+    var a = b.getAttribute('data-x');
+    if (a === 'prev' && EX.i > 0) EX.i--;
+    else if (a === 'next' && EX.i + 1 < EX.items.length) EX.i++;
+    else if (a === 'flag') { if (EX.flag[EX.i]) delete EX.flag[EX.i]; else EX.flag[EX.i] = 1; }
+    else if (a === 'submit') EX.confirm = true;
+    else if (a === 'submit-no') EX.confirm = false;
+    else if (a === 'submit-yes') { finishExam(); return; }
+    paintExam();
+    var f = main.querySelector(a === 'submit' ? '[data-x="submit-yes"]' : '[data-x="' + a + '"]') || main.querySelector('.opt'); if (f) f.focus();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!EX || EX.done || !document.getElementById('exam') || e.metaKey || e.ctrlKey || e.altKey) return;
+    var it = EX.items[EX.i];
+    if (/^[1-9]$/.test(e.key) && it._order[+e.key - 1] != null) { e.preventDefault(); EX.ans[EX.i] = it._order[+e.key - 1]; paintExam(); }
+    else if (e.key === 'ArrowRight' && EX.i + 1 < EX.items.length) { EX.i++; EX.confirm = false; paintExam(); }
+    else if (e.key === 'ArrowLeft' && EX.i > 0) { EX.i--; EX.confirm = false; paintExam(); }
+  });
+  function finishExam() {
+    if (!EX || EX.done) return;
+    stopClock();
+    EX.done = true; EX.used = Math.min(EX.limit || Infinity, (Date.now() - EX.start) / 1000);
+    var right = 0;
+    EX.items.forEach(function (it, i) {
+      var ok = EX.ans[i] === it.answer; if (ok) right++;
+      stat(it, ok);
+      if (ok) A.clearMistake(it.key); else A.addMistake(it.key);
+    });
+    EX.right = right; active();
+    var h = examHistory(); h.unshift({ d: A.today(), r: right, n: EX.items.length, s: Math.round(EX.used), lim: EX.limit, chs: EX.chs }); store.set('exams', h.slice(0, 30));
+    A.saveBest('exam', 'all', pct(right, EX.items.length));
+    if (location.hash === '#/exam/result') A.route(); else location.hash = '#/exam/result';
+  }
+  function breakdown(title, groups) {
+    var ks = Object.keys(groups); if (ks.length < 2) return '';
+    return '<h3>' + title + '</h3><div class="bars">' + ks.map(function (k) {
+      var g = groups[k], p = pct(g[0], g[1]);
+      return '<div class="bars__row"><span class="bars__l">' + (g[2] ? '<a href="' + g[2] + '">' + esc(k) + '</a>' : esc(k)) + '</span><span class="bars__b' + (p < 70 ? ' is-low' : '') + '">' + meter(p) + '</span><span class="bars__v">' + g[0] + '/' + g[1] + '</span></div>';
+    }).join('') + '</div>';
+  }
+  function examResult() {
+    var n = EX.items.length, byCh = {}, byTag = {}, bySec = {}, wrong = [];
+    EX.items.forEach(function (it, i) {
+      var ok = EX.ans[i] === it.answer, c = A.chMeta(it.ch), s = it.sec ? secOf(it.ch, it.sec) : null;
+      function add(o, k, href) { var g = o[k] = o[k] || [0, 0, href]; g[1]++; if (ok) g[0]++; }
+      add(byCh, 'Ch. ' + it.ch + ' \u00b7 ' + (c ? c.short : ''), '#/ch/' + it.ch);
+      if (it.rawTag) add(byTag, it.rawTag);
+      if (s) add(bySec, (Object.keys(byCh).length > 1 ? 'Ch. ' + it.ch + ' \u00b7 ' : '') + s.h, secHref(it.ch, s.id));
+      if (!ok) wrong.push({ it: it, a: EX.ans[i] });
+    });
+    var p = pct(EX.right, n);
+    return head('Exam results', '') +
+      '<div class="result-card"><p class="eyebrow">' + esc(fmtDay(A.today(), true)) + '</p><p class="score">' + EX.right + ' / ' + n + ' <span>(' + p + '%)</span></p><p class="muted">Time used ' + mmss(EX.used) + (EX.limit ? ' of ' + mmss(EX.limit) : '') + '</p>' +
+      breakdown('By chapter', byCh) + breakdown('By topic', byTag) + breakdown('By section', bySec) +
+      '<p><a class="btn btn--solid" href="#/exam">New exam</a> ' + (wrong.length ? '<a class="btn" href="#/quiz/missed">Retry missed questions</a> ' : '') + '<a class="btn" href="#/progress">Progress</a></p></div>' +
+      (wrong.length ? '<h2>Review what you missed</h2><ol class="exam-review">' + wrong.map(function (w) {
+        return '<li><p><strong>' + rich(w.it.prompt) + '</strong></p><p>' + (w.a === null ? '<span class="muted">Not answered.</span> ' : '<span class="verdict is-wrong">Your answer:</span> ' + esc(w.it.options[w.a]) + '<br>') + '<span class="verdict is-right">Correct:</span> ' + esc(w.it.options[w.it.answer]) + '</p>' + (w.it.why ? '<p class="muted">' + rich(w.it.why) + '</p>' : '') + (EXT.missedLink(w.it) ? '<p>' + EXT.missedLink(w.it) + '</p>' : '') + '</li>';
+      }).join('') + '</ol>' : '<p>Perfect score.</p>') + '</div>';
+  }
+
+  /* ===== Progress dashboard ===== */
+  function overall() { var chs = rc(); if (!chs.length) return 0; var s = 0; chs.forEach(function (c) { s += A.chProgress(c.n); }); return Math.round(s / chs.length); }
+  VIEWS.progress = function () {
+    var chs = rc(), weak = weakAreas(), hist = examHistory(), st = streak(), mastered = 0, seen = 0, allc = A.allCards();
+    allc.forEach(function (x) { var s = A.cardStatus(x.key); if (s !== 'new') seen++; if (s === 'mastered') mastered++; });
+    return head('Progress', 'How far you are in each chapter, where you are weakest, and your exam history. Everything is kept on this device.') +
+      '<div class="stats"><div class="stat"><span class="stat__v">' + overall() + '%</span><span class="stat__k">Overall</span></div><div class="stat"><span class="stat__v">' + st + '</span><span class="stat__k">Day streak</span></div><div class="stat"><span class="stat__v">' + seen + '<small> / ' + allc.length + '</small></span><span class="stat__k">Cards started</span></div><div class="stat"><span class="stat__v">' + A.dueCount() + '</span><span class="stat__k">Cards due</span></div></div>' +
+      '<h2>Chapters</h2>' + chs.map(function (c) {
+        var d = CH[c.n], read = d.sections.filter(function (s) { return A.isRead(c.n, s.id); }).length, cards = A.allCards([c.n]), cs = 0, cm = 0, q = A.bestOf('quiz', 'ch' + c.n), ex = d.explain ? explainTally([c.n]) : null;
+        cards.forEach(function (x) { var s = A.cardStatus(x.key); if (s !== 'new') cs++; if (s === 'mastered') cm++; });
+        return '<a class="card prog" href="#/ch/' + c.n + '"><span class="prog__h"><strong>Chapter ' + c.n + ' \u00b7 ' + esc(c.title) + '</strong><span>' + A.chProgress(c.n) + '%</span></span>' + meter(A.chProgress(c.n)) +
+          '<span class="prog__m"><span>Read ' + read + '/' + d.sections.length + '</span><span>Cards ' + cs + '/' + cards.length + (cm ? ' \u00b7 ' + cm + ' mastered' : '') + '</span><span>Quiz best ' + (q == null ? '\u2013' : q + '%') + '</span>' + (ex ? '<span>Explain ' + ex.got + '/' + ex.tot + '</span>' : '') + '</span></a>';
+      }).join('') +
+      '<h2>Weak areas</h2>' + (weak.length ? '<p class="muted">Sections where your quiz and exam answers are under 70% correct.</p>' + weak.slice(0, 8).map(function (w) {
+        return '<div class="note-row"><a href="' + secHref(w.n, w.sec.id) + '"><span class="eyebrow">Chapter ' + w.n + ' \u00b7 ' + w.right + ' of ' + w.total + ' correct</span><strong>' + esc(w.sec.h) + '</strong></a><span class="badge badge--low">' + w.pct + '%</span></div>';
+      }).join('') : '<p class="muted">' + (Object.keys(obj('stats')).length ? 'No section is under 70% right now.' : 'Take a quiz or an exam and your weakest sections will be listed here.') + '</p>') +
+      '<h2>Exams</h2>' + (hist.length ? historyTable(hist) : '<p class="muted">No exams yet.</p>') +
+      '<p><a class="btn btn--solid" href="#/exam">Start an exam</a> <a class="btn" href="#/plan">Study plan</a></p></div>';
+  };
+
+  /* ===== Study plan ===== */
+  function planData() {
+    var p = store.get('plan', null), today = A.today();
+    if (!p || isoToDay(p.target) == null) return null;
+    var target = isoToDay(p.target), days = target - today, all = BOOK.CHAPTERS, rows = [];
+    var todo = all.filter(function (c) { return !(CH[c.n] && c.status === 'ready' && A.chProgress(c.n) >= 80); });
+    var reserve = days > 6 ? Math.max(1, Math.round(days * 0.15)) : 0, span = Math.max(0, days - reserve), k = 0;
+    all.forEach(function (c) {
+      var ready = !!(CH[c.n] && c.status === 'ready'), pr = ready ? A.chProgress(c.n) : 0, done = ready && pr >= 80, by = null;
+      if (!done) { k++; by = today + Math.max(days > 0 ? 1 : 0, Math.ceil(k * span / Math.max(1, todo.length))); }
+      rows.push({ c: c, ready: ready, pr: pr, done: done, by: by });
+    });
+    var next = null; rows.forEach(function (r) { if (!next && !r.done) next = r; });
+    return { target: target, days: days, reserve: reserve, rows: rows, next: next, todo: todo.length };
+  }
+  VIEWS.plan = function () {
+    var P = planData(), p = store.get('plan', null), npd = A.newPerDay(), unseen = A.allCards().filter(function (x) { return A.cardStatus(x.key) === 'new'; }).length;
+    var form = '<form class="card" data-plan-form><label class="field"><span>Target date (exam, or the day you want to have finished the book)</span><input type="date" name="target" value="' + esc(p && p.target || '') + '"></label><p class="muted small" data-plan-msg role="status"></p><p><button type="submit" class="btn btn--solid">' + (P ? 'Update plan' : 'Make my plan') + '</button>' + (P ? ' <button type="button" class="btn" data-plan-clear>Clear plan</button>' : '') + '</p></form>';
+    var cards = '<h2>Flashcards per day</h2><div class="card"><p>New cards a day: <span class="seg" role="radiogroup" aria-label="New cards a day">' + [10, 20, 30, 40].map(function (v) { return '<label><input type="radio" name="npd" value="' + v + '"' + (v === npd ? ' checked' : '') + '><span>' + v + '</span></label>'; }).join('') + '</span></p><p class="muted small">' + (unseen ? plural(unseen, 'unseen card') + ' in the chapters added so far: about ' + plural(Math.ceil(unseen / npd), 'day') + ' at this pace. Due cards always come first.' : 'You have started every card in the chapters added so far.') + '</p></div>';
+    if (!P) return head('Study plan', 'Pick a target date and the app spreads the 19 chapters across the time you have, keeping the last stretch for review.') + form + cards + '</div>';
+    var past = P.days <= 0;
+    return head('Study plan', past ? 'Your target date has passed. Set a new one to rebuild the plan.' : plural(P.days, 'day') + ' to ' + esc(fmtDay(P.target, true)) + ' \u00b7 ' + plural(P.todo, 'chapter') + ' to go' + (P.reserve ? ' \u00b7 last ' + plural(P.reserve, 'day') + ' kept for review' : '') + '.') +
+      (past ? '' : '<div class="table-wrap"><table class="plan"><thead><tr><th>Chapter</th><th>Finish by</th><th>Status</th></tr></thead><tbody>' + P.rows.map(function (r) {
+        var late = r.by != null && r.ready && r.by < A.today();
+        return '<tr' + (P.next === r ? ' class="is-next"' : '') + '><th scope="row">' + (r.ready ? '<a href="#/ch/' + r.c.n + '">' + r.c.n + '. ' + esc(r.c.short) + '</a>' : r.c.n + '. ' + esc(r.c.short)) + '</th><td>' + (r.done ? '\u2013' : esc(fmtDay(r.by))) + '</td><td>' + (r.done ? '\u2713 Done' : r.ready ? r.pr + '% done' + (late ? ' \u00b7 behind' : '') : '<span class="muted">Not in the app yet</span>') + '</td></tr>';
+      }).join('') + '</tbody></table></div><p class="muted small">A chapter counts as done at 80% (sections read, cards started and best quiz score). Chapters not yet in the app are scheduled so you can read them in the book meanwhile.</p>') +
+      form + cards + '</div>';
+  };
+  main.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-plan-clear]')) { store.del('plan'); A.route({ keepScroll: true }); } });
+  main.addEventListener('change', function (e) { if (e.target && e.target.name === 'npd') { A.setNewPerDay(+e.target.value); A.route({ keepScroll: true }); var c = main.querySelector('input[name="npd"]:checked'); if (c) c.focus(); } });
+  EXT.home = function () {
+    var P = planData(), st = streak(), line;
+    if (!P) line = 'Set a target date';
+    else if (P.days <= 0) line = 'Target date passed';
+    else line = (P.next ? 'Ch. ' + P.next.c.n + ' by ' + fmtDay(P.next.by) + ' \u00b7 ' : '') + plural(P.days, 'day') + ' left';
+    return '<div class="today today--2"><a class="today__card" href="#/progress"><span class="today__k">Progress</span><span class="today__t">' + overall() + '% overall' + (st ? ' \u00b7 ' + st + '-day streak' : '') + '</span></a>' +
+      '<a class="today__card" href="#/plan"><span class="today__k">Study plan</span><span class="today__t">' + esc(line) + '</span></a></div>';
+  };
+
+  /* ===== One-page summary (print or save as PDF) ===== */
+  VIEWS.sheet = function (n) {
+    n = +n; var c = A.chMeta(n), d = CH[n]; if (!c || !d) return A.missingView();
+    var hum = d.humanity ? BOOK.HUMANITY.map(function (h) { var v = d.humanity[h.id]; if (!v) return ''; return '<li><strong>' + esc(h.left) + ' / ' + esc(h.right) + ':</strong> ' + esc(v.v === 0 ? 'middle' : (Math.abs(v.v) === 2 ? 'strongly ' : 'leaning ') + (v.v < 0 ? h.left : h.right).toLowerCase()) + '</li>'; }).join('') : '';
+    var sc = d.scorecard ? BOOK.CRITERIA.map(function (k) { var v = d.scorecard[k.id]; return v ? '<li><strong>' + esc(k.name || k.label || k.id) + ':</strong> ' + esc(v.r) + '</li>' : ''; }).join('') : '';
+    return '<div class="wrap page sheet"><p class="crumb no-print"><a href="#/ch/' + n + '">' + icon('back', 'crumb__ico') + 'Chapter ' + n + '</a></p>' +
+      '<p class="no-print"><button type="button" class="btn btn--solid" data-print>' + icon('sheet', 'chipbtn__ico') + 'Print or save as PDF</button>' + (TTS ? ' <button type="button" class="btn" data-listen-hy="' + n + '">' + icon('speak', 'chipbtn__ico') + 'Listen to high-yield</button>' : '') + '</p>' +
+      '<header class="sheet__head"><p class="eyebrow">' + esc(BOOK.title) + ', ' + esc(BOOK.edition) + ' \u00b7 pp. ' + esc(d.pages) + '</p><h1>Chapter ' + n + ': ' + esc(c.title) + '</h1>' + (d.theorist ? '<p>' + esc(d.theorist.name + ' (' + (d.theorist.born || '') + '\u2013' + (d.theorist.died || '') + ')' + (d.theorist.school ? ' \u00b7 ' + d.theorist.school : '')) + '</p>' : '') + '</header>' +
+      '<div class="sheet__cols"><section><h2>High-yield</h2><ol class="sheet__hy">' + d.hy.map(function (h) { return '<li><strong>' + esc(dot(h.t)) + '</strong> ' + plainRich(h.d) + '</li>'; }).join('') + '</ol></section>' +
+      ((d.lookalikes || []).length ? '<section><h2>Tell them apart</h2><ul class="sheet__alike">' + d.lookalikes.map(function (l) { return '<li><strong>' + esc(l.title) + ':</strong> ' + plainRich(l.tell) + '</li>'; }).join('') + '</ul></section>' : '') +
+      (hum ? '<section><h2>Concept of humanity</h2><ul>' + hum + '</ul></section>' : '') +
+      (sc ? '<section><h2>Critique (six criteria)</h2><ul>' + sc + '</ul></section>' : '') + '</div>' +
+      '<p class="sheet__foot">' + esc(A.attribution) + ' Study aid based on ' + esc(BOOK.title) + ', ' + esc(BOOK.edition) + '; not a substitute for the book.</p></div>';
+  };
+  function plainRich(s) { return esc(plain(s)); }
+
+  /* ===== Presenter mode (slides built from the chapter) ===== */
+  var DECK = null;
+  function slidesFor(n) {
+    var c = A.chMeta(n), d = CH[n], out = [], i;
+    out.push({ kind: 'title', html: '<p class="deck__eyebrow">' + esc(BOOK.title) + ', ' + esc(BOOK.edition) + '</p><h1>Chapter ' + n + '</h1><p class="deck__big">' + esc(c.title) + '</p><p class="deck__sub">pp. ' + esc(d.pages) + '</p>' });
+    if (d.objectives && d.objectives.length) out.push({ h: 'Learning objectives', html: '<ul>' + d.objectives.map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ul>' });
+    d.sections.forEach(function (s) {
+      var pts = s.points && s.points.length ? s.points : sentences(plain(s.body[0] || '')).slice(0, 3);
+      out.push({ h: s.h, p: s.p, html: '<ul>' + pts.map(function (p) { return '<li>' + rich(p) + '</li>'; }).join('') + '</ul>' });
+      if (s.diagram) out.push({ h: s.h, p: s.p, html: '<div class="deck__dg">' + A.diagramBlock(n, s.diagram) + '</div>' });
+    });
+    (d.lookalikes || []).forEach(function (l) {
+      out.push({ h: l.title, tag: 'Look-alikes', html: '<div class="deck__cols" style="--cols:' + Math.min(3, l.items.length) + '">' + l.items.map(function (it) { return '<div><h3>' + esc(it.name) + '</h3><p>' + rich(it.key) + '</p></div>'; }).join('') + '</div><p class="deck__tell"><strong>Tell them apart:</strong> ' + rich(l.tell) + '</p>' });
+    });
+    for (i = 0; i < d.hy.length; i += 4) out.push({ h: 'High-yield' + (d.hy.length > 4 ? ' (' + (i / 4 + 1) + ' of ' + Math.ceil(d.hy.length / 4) + ')' : ''), html: '<ul>' + d.hy.slice(i, i + 4).map(function (h) { return '<li><strong>' + esc(dot(h.t)) + '</strong> ' + rich(h.d) + '</li>'; }).join('') + '</ul>' });
+    (d.discuss || []).forEach(function (g, k) { out.push({ h: 'Discussion ' + (k + 1), tag: 'Discussion prompt written for this app', html: '<p class="deck__q">' + rich(g.q) + '</p>' + (g.hint ? '<details class="deck__hint"><summary>From the chapter</summary><p>' + rich(g.hint) + '</p></details>' : '') }); });
+    out.push({ kind: 'title', html: '<h1>Questions?</h1><p class="deck__sub">Chapter ' + n + ' \u00b7 ' + esc(c.title) + '</p><p class="deck__sub">' + esc(A.attribution) + '</p>' });
+    return out;
+  }
+  VIEWS.present = function (n, i) {
+    n = +n; if (!A.chMeta(n) || !CH[n]) return A.missingView();
+    DECK = { n: n, slides: slidesFor(n), i: 0 };
+    DECK.i = Math.min(DECK.slides.length - 1, Math.max(0, (+i || 1) - 1));
+    return '<div class="deck" id="deck" tabindex="-1"></div>';
+  };
+  AFTER.present = function () { document.body.classList.add('presenting'); paintDeck(); var el = document.getElementById('deck'); if (el) el.focus({ preventScroll: true }); };
+  function leavePresent() { document.body.classList.remove('presenting'); DECK = null; try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} }
+  function paintDeck() {
+    var el = document.getElementById('deck'); if (!el || !DECK) return;
+    var s = DECK.slides[DECK.i], fs = !!document.documentElement.requestFullscreen;
+    el.innerHTML = '<div class="deck__slide' + (s.kind === 'title' ? ' deck__slide--title' : '') + '">' + (s.tag ? '<p class="deck__eyebrow">' + esc(s.tag) + '</p>' : '') + (s.h ? '<h2>' + esc(s.h) + (s.p ? ' <span class="deck__p">p. ' + esc(s.p) + '</span>' : '') + '</h2>' : '') + s.html + '</div>' +
+      '<div class="deck__bar"><a class="btn" href="#/ch/' + DECK.n + '">Exit</a><span class="deck__ctl"><button type="button" class="btn" data-deck="prev" aria-label="Previous slide"' + (DECK.i === 0 ? ' disabled' : '') + '>\u2039</button><span class="deck__n" aria-live="polite">' + (DECK.i + 1) + ' / ' + DECK.slides.length + '</span><button type="button" class="btn btn--solid" data-deck="next" aria-label="Next slide"' + (DECK.i + 1 >= DECK.slides.length ? ' disabled' : '') + '>\u203a</button></span>' + (fs ? '<button type="button" class="btn" data-deck="full">Full screen</button>' : '<span></span>') + '</div>';
+    try { history.replaceState(history.state, '', '#/present/' + DECK.n + '/' + (DECK.i + 1)); } catch (e) {}
+    window.scrollTo(0, 0);
+  }
+  function deckGo(d) { if (!DECK) return; var i = Math.min(DECK.slides.length - 1, Math.max(0, DECK.i + d)); if (i !== DECK.i) { DECK.i = i; paintDeck(); } }
+  main.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-deck]'); if (!b || !DECK) return;
+    var a = b.getAttribute('data-deck');
+    if (a === 'full') { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (err) {} return; }
+    deckGo(a === 'next' ? 1 : -1);
+    var f = main.querySelector('[data-deck="' + a + '"]:not([disabled])') || document.getElementById('deck'); if (f) f.focus({ preventScroll: true });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!DECK || !document.getElementById('deck') || e.metaKey || e.ctrlKey || e.altKey) return;
+    var tag = (e.target.tagName || '').toLowerCase(); if (tag === 'summary' || tag === 'a') { if (e.key === ' ' || e.key === 'Enter') return; }
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && tag !== 'button')) { e.preventDefault(); deckGo(1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); deckGo(-1); }
+    else if (e.key === 'Escape') { location.hash = '#/ch/' + DECK.n; }
+  });
+  var tx = null;
+  main.addEventListener('touchstart', function (e) { tx = DECK && e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+  main.addEventListener('touchend', function (e) { if (tx == null || !DECK) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 60) deckGo(dx < 0 ? 1 : -1); }, { passive: true });
+
+  /* ----- search entries for the tools ----- */
+  [['Exam mode', 'Timed mixed exam with a breakdown by chapter and topic', '#/exam'], ['Progress', 'Chapter progress, weak areas, exam history, study streak', '#/progress'], ['Study plan', 'Target date and chapter schedule; new cards a day', '#/plan'], ['Explain it', 'Open questions to answer aloud with model answers', '#/explain'], ['Notes and bookmarks', 'Your bookmarked sections and notes', '#/notes']].forEach(function (x) { A.SEARCH_INDEX.push({ title: x[0], text: x[1], href: x[2], kind: 'Tool' }); });
+  rc().forEach(function (c) { (CH[c.n].explain || []).forEach(function (x) { A.SEARCH_INDEX.push({ title: plain(x.q), text: plain(x.a), href: '#/ch/' + c.n + '/explain', kind: 'Explain it' }); }); });
+};

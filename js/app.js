@@ -623,6 +623,9 @@
   var BOOK = window.BOOK || { CHAPTERS: [], PERSPECTIVES: [], HUMANITY: [], CRITERIA: [], PARTS: {} };
   var CH = window.CH || {};
   var GLOSSARY = window.GLOSSARY || [];
+  function nop() { return ''; }
+  /* Hooks filled in by js/tools.js (study tools). Each returns an HTML string or nothing. */
+  var EXT = { verdict: nop, missedLink: nop, answered: nop, active: nop, sec: nop, chActions: nop, afterCh: nop, home: nop, compare: nop, theorist: nop };
   function readyChapters() { return BOOK.CHAPTERS.filter(function (c) { return c.status === 'ready' && CH[c.n]; }); }
   function chMeta(n) { n = +n; for (var i = 0; i < BOOK.CHAPTERS.length; i++) if (BOOK.CHAPTERS[i].n === n) return BOOK.CHAPTERS[i]; return null; }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); }
@@ -688,10 +691,10 @@
   function ivLabel(i) { return i === 0 ? 'Today' : i === 1 ? '1 day' : i < 30 ? i + ' days' : i < 365 ? Math.round(i / 30) + ' mo' : (i / 365).toFixed(1) + ' yr'; }
   function cardKey(n, c) { return 'ch' + n + '/' + c.id; }
   function cardStatus(key) { var s = SRS[key]; if (!s) return 'new'; if (s.d <= today()) return 'due'; return s.i >= 21 ? 'mastered' : 'learning'; }
-  var NEW_PER_DAY = 20;
+  var NEW_PER_DAY = +store.get('newPerDay', 20) || 20;
   function newSeenToday() { var n = store.get('newToday', null); return n && n.day === today() ? n.n : 0; }
   function bumpNewSeen() { store.set('newToday', { day: today(), n: newSeenToday() + 1 }); }
-  function rateCard(key, g) { var wasNew = !SRS[key]; SRS[key] = srsNext(SRS[key], g); saveSRS(); if (wasNew) bumpNewSeen(); }
+  function rateCard(key, g) { EXT.active(); var wasNew = !SRS[key]; SRS[key] = srsNext(SRS[key], g); saveSRS(); if (wasNew) bumpNewSeen(); }
   function allCards(chs) {
     var out = [];
     (chs || readyChapters().map(function (c) { return c.n; })).forEach(function (n) { (CH[n] && CH[n].cards || []).forEach(function (c) { out.push({ key: cardKey(n, c), n: n, c: c }); }); });
@@ -700,7 +703,7 @@
   function dueCount(chs) { return allCards(chs).filter(function (x) { return cardStatus(x.key) === 'due'; }).length; }
   function readMap() { return store.get('read', {}) || {}; }
   function isRead(n, sid) { var m = readMap(); return !!(m['ch' + n] && m['ch' + n][sid]); }
-  function setRead(n, sid, v) { var m = readMap(), k = 'ch' + n; m[k] = m[k] || {}; if (v) m[k][sid] = 1; else delete m[k][sid]; store.set('read', m); store.set('lastCh', n); }
+  function setRead(n, sid, v) { var m = readMap(), k = 'ch' + n; m[k] = m[k] || {}; if (v) m[k][sid] = 1; else delete m[k][sid]; store.set('read', m); store.set('lastCh', n); EXT.active(); }
   function bestOf(kind, id) { var b = store.get('best', {}) || {}; return has(b, kind + ':' + id) ? b[kind + ':' + id] : null; }
   function saveBest(kind, id, pct) { var b = store.get('best', {}) || {}, k = kind + ':' + id; if (!has(b, k) || pct > b[k]) b[k] = pct; store.set('best', b); }
   function mistakes() { return store.get('mistakes', {}) || {}; }
@@ -745,7 +748,7 @@
   /* ===== Chapter page with tools ===== */
   var CH_TABS = [
     ['read', 'Read'], ['terms', 'Key terms'], ['cards', 'Flashcards'], ['quiz', 'Quiz'], ['hy', 'High-yield'],
-    ['alike', 'Look-alikes'], ['diagrams', 'Diagrams'], ['drills', 'Trainers'], ['cases', 'Case lens'], ['theorist', 'Theorist']
+    ['alike', 'Look-alikes'], ['diagrams', 'Diagrams'], ['drills', 'Trainers'], ['explain', 'Explain it'], ['cases', 'Case lens'], ['theorist', 'Theorist']
   ];
   function chTabs(n) {
     var d = CH[n];
@@ -755,6 +758,7 @@
       if (t2[0] === 'alike') return d.lookalikes && d.lookalikes.length;
       if (t2[0] === 'drills') return d.drills && d.drills.length;
       if (t2[0] === 'cases') return d.cases && d.cases.length;
+      if (t2[0] === 'explain') return d.explain && d.explain.length && CH_VIEW.explain;
       return true;
     });
   }
@@ -774,7 +778,7 @@
   var CH_VIEW = {};
   CH_VIEW.read = function (n, d) {
     var secs = d.sections, done = secs.filter(function (s) { return isRead(n, s.id); }).length;
-    return '<div class="card card--intro"><p>' + esc(d.summary) + '</p><details><summary>Learning objectives</summary><ul>' + d.objectives.map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ul></details>' +
+    return EXT.chActions(n, d) + '<div class="card card--intro"><p>' + esc(d.summary) + '</p><details><summary>Learning objectives</summary><ul>' + d.objectives.map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ul></details>' +
       '<p class="muted small">' + done + ' of ' + secs.length + ' sections read</p>' + meter(Math.round(100 * done / secs.length)) + '</div>' +
       '<nav class="toc" aria-label="Sections"><ol>' + secs.map(function (s) { return '<li><a href="#sec-' + s.id + '" data-jump="sec-' + s.id + '">' + esc(s.h) + '</a>' + (isRead(n, s.id) ? ' <span class="tick" aria-label="read">\u2713</span>' : '') + '</li>'; }).join('') + '</ol></nav>' +
       secs.map(function (s) {
@@ -784,6 +788,7 @@
           (s.diagram ? diagramBlock(n, s.diagram) : '') +
           (s.tool === 'compass' ? '<p><a class="btn" href="#/compass">Open the Humanity compass</a></p>' : '') +
           (s.points && s.points.length ? '<div class="callout callout--key"><p class="callout__title">Key points</p><ul>' + s.points.map(function (p) { return '<li>' + richText(p) + '</li>'; }).join('') + '</ul></div>' : '') +
+          EXT.sec(n, s) +
           '<p><button type="button" class="btn' + (r ? '' : ' btn--solid') + ' mark-read" data-read="' + s.id + '" aria-pressed="' + r + '">' + (r ? '\u2713 Read' : 'Mark as read') + '</button></p></section>';
       }).join('') +
       '<div class="next-steps"><a class="btn btn--solid" href="#/ch/' + n + '/cards">Flashcards</a> <a class="btn" href="#/ch/' + n + '/quiz">Quiz</a> <a class="btn" href="#/ch/' + n + '/hy">High-yield</a></div>';
@@ -893,6 +898,7 @@
     if (tab === 'quiz') startRunner(quizItems([n]), { kind: 'quiz', id: 'ch' + n, title: 'Chapter ' + n + ' quiz' });
     if (tab === 'drills' && id) { var dr = findDrill(n, id); if (dr) startRunner(drillItems(n, dr), { kind: 'drill', id: 'ch' + n + '-' + dr.id, title: dr.title, grid: dr.grid || dr.options.length > 5 }); }
     if (tab === 'diagrams' || tab === 'read') wireDiagrams();
+    EXT.afterCh(n, tab, id);
   };
   main.addEventListener('click', function (e) {
     var m = e.target.closest && e.target.closest('.mark-read');
@@ -910,7 +916,7 @@
   var RUN = null;
   function quizItems(chs, onlyMissed) {
     var out = [], ms = mistakes();
-    chs.forEach(function (n) { (CH[n].quiz || []).forEach(function (q) { var k = 'ch' + n + '/' + q.id; if (onlyMissed && !ms[k]) return; out.push({ key: k, tag: 'Ch. ' + n + ' \u00b7 ' + q.tag, prompt: q.q, options: q.choices, answer: q.answer, why: q.why }); }); });
+    chs.forEach(function (n) { (CH[n].quiz || []).forEach(function (q) { var k = 'ch' + n + '/' + q.id; if (onlyMissed && !ms[k]) return; out.push({ key: k, tag: 'Ch. ' + n + ' \u00b7 ' + q.tag, prompt: q.q, options: q.choices, answer: q.answer, why: q.why, sec: q.sec, ch: n, rawTag: q.tag }); }); });
     return shuffle(out);
   }
   function findDrill(n, id) { var ds = CH[n].drills || []; for (var i = 0; i < ds.length; i++) if (ds[i].id === id) return ds[i]; return null; }
@@ -936,7 +942,7 @@
       saveBest(o.kind, o.id, pct);
       el.innerHTML = '<div class="result-card"><p class="eyebrow">' + esc(o.title || 'Results') + '</p><p class="score">' + R.right + ' / ' + R.items.length + ' <span>(' + pct + '%)</span></p>' +
         (prev != null ? '<p class="muted">Previous best ' + prev + '%' + (pct > prev ? ' \u00b7 new best!' : '') + '</p>' : '') +
-        (R.missed.length ? '<h3>Review what you missed</h3><ul class="missed">' + R.missed.map(function (m) { return '<li><strong>' + richText(m.prompt) + '</strong><br>' + esc(m.options[m.answer]) + (m.why ? ' \u2014 <span class="muted">' + richText(m.why) + '</span>' : '') + '</li>'; }).join('') + '</ul>' : '<p>Perfect round.</p>') +
+        (R.missed.length ? '<h3>Review what you missed</h3><ul class="missed">' + R.missed.map(function (m) { return '<li><strong>' + richText(m.prompt) + '</strong><br>' + esc(m.options[m.answer]) + (m.why ? ' \u2014 <span class="muted">' + richText(m.why) + '</span>' : '') + EXT.missedLink(m) + '</li>'; }).join('') + '</ul>' : '<p>Perfect round.</p>') +
         '<p><button type="button" class="btn btn--solid" data-run="again">Go again</button>' + (R.missed.length ? ' <button type="button" class="btn" data-run="missed">Retry missed only</button>' : '') + '</p></div>';
       return;
     }
@@ -950,7 +956,7 @@
         if (answered) { if (k === it.answer) cls += ' is-correct'; else if (k === R.picked) cls += ' is-wrong'; else cls += ' is-dim'; }
         return '<button type="button" class="' + cls + '" data-opt="' + k + '"' + (answered ? ' disabled' : '') + '><span class="opt__k">' + (pos < 9 ? pos + 1 : '') + '</span><span>' + esc(it.options[k]) + '</span></button>';
       }).join('') + '</div>' +
-      (answered ? '<div class="verdict-box" role="status"><p class="verdict ' + (R.picked === it.answer ? 'is-right">Correct' : 'is-wrong">Not quite: ' + esc(it.options[it.answer])) + '</p>' + (it.why ? '<p>' + richText(it.why) + '</p>' : '') + '<button type="button" class="btn btn--solid" data-run="next">' + (R.i + 1 < R.items.length ? 'Next' : 'See results') + '</button></div>' : '') +
+      (answered ? '<div class="verdict-box" role="status"><p class="verdict ' + (R.picked === it.answer ? 'is-right">Correct' : 'is-wrong">Not quite: ' + esc(it.options[it.answer])) + '</p>' + (it.why ? '<p>' + richText(it.why) + '</p>' : '') + EXT.verdict(it, R.picked === it.answer) + '<button type="button" class="btn btn--solid" data-run="next">' + (R.i + 1 < R.items.length ? 'Next' : 'See results') + '</button></div>' : '') +
       '</div>';
     var f = el.querySelector(answered ? '[data-run="next"]' : '.opt'); if (f && R.i + (answered ? 0 : 0) >= 0 && document.activeElement && document.activeElement.closest && document.activeElement.closest('#runner')) f.focus();
   }
@@ -959,6 +965,7 @@
     var it = R.items[R.i]; R.picked = k;
     if (k === it.answer) { R.right++; if (R.opts.kind === 'quiz') clearMistake(it.key); }
     else { R.missed.push(it); if (R.opts.kind === 'quiz') addMistake(it.key); }
+    EXT.answered(it, k === it.answer, R.opts.kind);
     paintRunner();
     var nx = document.querySelector('[data-run="next"]'); if (nx) nx.focus();
   }
@@ -1226,6 +1233,20 @@
     });
   };
 
+  /* ===== Study tools (js/tools.js): exam mode, progress, explain-it, presenter, notes, listen, summary sheet, plan ===== */
+  if (typeof window.PTT_TOOLS === 'function') {
+    window.PTT_TOOLS({
+      VIEWS: VIEWS, AFTER: AFTER, TITLES: TITLES, CH_VIEW: CH_VIEW, CH_TABS: CH_TABS, NAV: NAV, ICONS: ICONS, SEARCH_INDEX: SEARCH_INDEX, EXT: EXT,
+      BOOK: BOOK, CH: CH, store: store, main: main, esc: esc, richText: richText, plainText: plainText, head: head, crumb: crumb, icon: icon, meter: meter,
+      plural: plural, shuffle: shuffle, has: has, readyChapters: readyChapters, chMeta: chMeta, quizItems: quizItems, bestOf: bestOf, saveBest: saveBest,
+      chProgress: chProgress, allCards: allCards, cardStatus: cardStatus, dueCount: dueCount, isRead: isRead, today: today, mistakes: mistakes,
+      addMistake: addMistake, clearMistake: clearMistake, originalTag: originalTag, lookupTerm: lookupTerm, diagramBlock: diagramBlock, alikeBlock: alikeBlock,
+      theoristCard: theoristCard, parts: parts, route: route, missingView: missingView, reduceMotion: reduceMotion, RATING: RATING,
+      setNewPerDay: function (v) { NEW_PER_DAY = +v || 20; store.set('newPerDay', NEW_PER_DAY); }, newPerDay: function () { return NEW_PER_DAY; },
+      lang: function () { return lang; }, t: t, attribution: ATTRIBUTION
+    });
+  }
+
   /* ===== Search index ===== */
   readyChapters().forEach(function (c) {
     var d = CH[c.n];
@@ -1246,7 +1267,7 @@
   window.HOME_EXTRA = function () {
     var due = dueCount(), fresh = Math.min(Math.max(0, NEW_PER_DAY - newSeenToday()), allCards().filter(function (x) { return !SRS[x.key]; }).length);
     return '<div class="today"><a class="today__card" href="#/review"><span class="today__k">Today\u2019s review</span><span class="today__t">' + plural(due, 'card') + ' due \u00b7 ' + fresh + ' new</span></a>' +
-      '<a class="today__card" href="#/match"><span class="today__k">Warm-up</span><span class="today__t">10-round match game</span></a></div>';
+      '<a class="today__card" href="#/match"><span class="today__k">Warm-up</span><span class="today__t">10-round match game</span></a></div>' + EXT.home();
   };
 
   /* ===== Router ===== */

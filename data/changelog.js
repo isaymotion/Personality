@@ -4,6 +4,22 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.1.0',
+    date: '2026-12-18',
+    title: 'Study tools: exam mode, progress, Explain it, presenter, notes, listen and a study plan',
+    items: [
+      { type: 'feature', text: 'Exam mode: a timed mixed exam with no feedback until you submit, then a breakdown by chapter, topic and section.', href: '#/exam' },
+      { type: 'feature', text: 'Progress: chapter progress, study streak, weak areas and exam history in one place.', href: '#/progress' },
+      { type: 'feature', text: 'Re-read links: every flashcard and question now belongs to a section, so a missed question links straight back to it.' },
+      { type: 'feature', text: 'Explain it: nine open questions for Chapter 1 to answer aloud, with model answers, a checklist and self-rating.', href: '#/explain' },
+      { type: 'feature', text: 'Presenter mode: turn a chapter into full-screen slides with discussion prompts for a resident-led session. Open a chapter and choose Present.', href: '#/present/1' },
+      { type: 'feature', text: 'Notes and bookmarks: bookmark a section or write a note under it; both are included in the backup.', href: '#/notes' },
+      { type: 'feature', text: 'Listen mode: have a chapter or its high-yield points read aloud by your device\u2019s voice, with speed control.' },
+      { type: 'feature', text: 'One-page summary: a printable sheet of each chapter\u2019s high-yield points and look-alikes.', href: '#/sheet/1' },
+      { type: 'feature', text: 'Study plan: set a target date to get a finish-by date for each chapter, and choose how many new cards you see a day.', href: '#/plan' }
+    ]
+  },
+  {
     version: '1.0.2',
     date: '2026-12-17',
     title: 'Larger app icon',
