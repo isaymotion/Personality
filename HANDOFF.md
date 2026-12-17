@@ -4,7 +4,7 @@
 - Study web app for Feist, Roberts & Feist, *Theories of Personality*, 10th ed., for incoming psychiatry residents (MMWGH). Built **one chapter per chat**.
 - Repo `isaymotion/personality` (lowercase), branch `main` = the published site. Live: https://isaymotion.github.io/personality/
 - Tools + this doc: branch `dev-tools` (not published). Project doc copy: `claude/handoff.md`.
-- Current version **1.2.0** (Chapters 1–2, study tools, comparison tools).
+- Current version **1.3.0** (Chapters 1–3, study tools, comparison tools, jump to a section).
 
 ## 2. Fixed rules
 - Load skills `isaymotion-study-app` + `isaymotion-app-design` before building; `study-app-chapter-add` for a new chapter.
@@ -40,22 +40,22 @@ diagrams:[{id,title,src,w:380,h:350,nodes:[{id,x,y,w?,h?,label,tone:'a'..'e',tex
 theorist:{name, born, died, place, school, timeline:[{y,t}], influences:[…]},
 profile:{core, structure, motivation, development, abnormal, therapy, methods, research},   // Head-to-head
 stages:{title, note?, items:[{name, age:'book wording', from?, to?, focus, d}]},           // Stages by age; from/to in years, only if the book supports them
-relations:[{who, type:'mentor'|'colleague'|'follower'|'broke away'|'influence'|'family', d, ch?}],
+relations:[{who, type:'mentor'|'colleague'|'follower'|'broke away'|'influence' (influenced the theorist)|'influenced' (was influenced by the theorist)|'biographer'|'family', d, ch?}],
 caseLens:{original:true, a:'formulation of the running patient (Ramon, CH[1].cases "five-lenses")', ask:[…]},
 humanity:{det:{v:-2..2, why}, opt, tel, unc, soc, uni},     // negative = left pole
 scorecard:{research:{r, why, implied?}, falsifiable, organizes, guides, consistent, parsimonious}  // implied:true when the book gives no rating word
 ```
-Counts — Ch1: 10 sections, 48 cards, 31 quiz, 18 HY, 9 look-alikes, 5 drills, 3 cases, 4 diagrams, 9 explain, 6 discuss. Ch2: 18 sections, 70 cards, 40 quiz, 26 HY, 10 look-alikes, 4 drills, 3 cases, 4 diagrams, 10 explain, 6 discuss, 20 match.
+Counts — Ch1: 10 sections, 48 cards, 31 quiz, 18 HY, 9 look-alikes, 5 drills, 3 cases, 4 diagrams, 9 explain, 6 discuss. Ch2: 18 sections, 70 cards, 40 quiz, 26 HY, 10 look-alikes, 4 drills, 3 cases, 4 diagrams, 10 explain, 6 discuss, 20 match. Ch3: 17 sections, 60 cards, 36 quiz, 24 HY, 9 look-alikes, 4 drills, 3 cases, 4 diagrams, 10 explain, 6 discuss, 20 match, no `stages`.
 
 ## 4. Per-chapter recipe
 1. `tools/extract_chapter.sh BOOK.pdf FIRST LAST /tmp/chN.txt` (PDF pages below; book page = PDF page − 21).
 2. Draft `data/chNN.js` (subagent prompt: give the schema above, counts, "content only from /tmp/chN.txt", the term-resolution check). Read the Critique and Concept of Humanity paragraphs yourself (`grep -n "Concept of Humanity" /tmp/chN.txt`) and confirm the six ratings and six placements; mark `implied: true` where there is no rating word.
 3. Fact-check with a Sonnet subagent against /tmp/chN.txt (report only), apply fixes.
 4. Register: `<script src="data/chNN.js">` after the previous chapter in `index.html`; add `'./data/chNN.js'` to `CORE` in `sw.js`; `status:'ready'` in `data/book.js`. Add `BOOK.LINKS[n]` only for chapters verified in the other apps (already filled for 1–10, 12, 13, 16).
-5. Changelog entry + version bump (next: **1.3.0** for Ch3), `make_offline_list.py`, `check_sw.py`, `check_design.py --browser`, `tools/qa_test.py` (add the new chapter's routes to ROUTES), term check.
+5. Changelog entry + version bump (next: **1.4.0** for Ch4), `make_offline_list.py`, `check_sw.py`, `check_design.py --browser`, `tools/qa_test.py` (add the new chapter's routes to ROUTES), term check.
 6. Commit + `git -c push.negotiate=true push origin main`. Update this doc (dev-tools and project doc).
 
-PDF page ranges: Ch3 Adler 93–127 · Ch4 Jung 128–169 · Ch5 Klein 170–199 · Ch6 Horney 200–226 · Ch7 Erikson 227–262 · Ch8 Fromm 263–291 · Ch9 Maslow 293–329 · Ch10 Rogers 330–365 · Ch11 May 366–397 · Ch12 Allport 399–428 · Ch13 McCrae & Costa 429–455 · Ch14 Eysenck 457–483 · Ch15 Buss 484–515 · Ch16 Skinner 517–554 · Ch17 Bandura 555–589 · Ch18 Rotter & Mischel 590–630 · Ch19 Kelly 631–660 · Glossary 661–675.
+PDF page ranges: Ch4 Jung 128–169 · Ch5 Klein 170–199 · Ch6 Horney 200–226 · Ch7 Erikson 227–262 · Ch8 Fromm 263–291 · Ch9 Maslow 293–329 · Ch10 Rogers 330–365 · Ch11 May 366–397 · Ch12 Allport 399–428 · Ch13 McCrae & Costa 429–455 · Ch14 Eysenck 457–483 · Ch15 Buss 484–515 · Ch16 Skinner 517–554 · Ch17 Bandura 555–589 · Ch18 Rotter & Mischel 590–630 · Ch19 Kelly 631–660 · Glossary 661–675.
 
 ## 5. Commands
 ```sh
@@ -76,11 +76,12 @@ node -e "global.window={};require('./data/chNN.js')"                            
 | Shell, glossary, icon (thin border, 1.0.2) | Done |
 | Study tools: exam, progress, explain, presenter, notes, listen, summary sheet, plan, re-read links (1.1.0) | Done |
 | Comparison tools: head-to-head, stages by age, influences/timeline, running case; cross-app links; Tagalog menu names (1.2.0) | Done |
-| Ch 1 Introduction, Ch 2 Freud | Done |
-| Ch 3–19 | Not started ("Coming soon") |
+| Jump to a section on Read: sticky drop-down under the chapter tools below 1280 px, sticky sidebar with scroll-spy above (1.2.1) | Done |
+| Ch 1 Introduction, Ch 2 Freud, Ch 3 Adler | Done |
+| Ch 4–19 | Not started ("Coming soon") |
 
 ## 7. Next step
-Chapter 3, Adler (PDF 93–127) → 1.3.0. With a second theorist: check `#/versus` shows two columns, `#/stages` only if Adler has stages (probably none; omit `stages`), `#/lineage` shows Adler's `relations` with `ch:2` for Freud (appears on Freud's card under "Named in other chapters"), `#/match/theorist` now has two answers. Change the "Only one theorist so far. Adler joins…" line in `VIEWS.versus` if it no longer applies (it hides itself when ≥2 profiles exist).
+Chapter 4, Jung (PDF 128–169) → 1.4.0. Use `data/ch03.js` as the pattern (give the drafting subagent the verified scorecard `r` and humanity `v` values up front, as was done for Adler: read the Critique and Concept of Humanity paragraphs first). Jung has stages (childhood, youth, middle life, old age): include `stages` with numeric ages only if the chapter states them. Relations: Freud `ch:2`; check the match cues do not repeat Freud's or Adler's. Timeline `y` must start with a 4-digit year to appear in the combined timeline (Adler's two childhood events use 'Age 4' / 'Age 5' because the chapter gives ages only).
 
 Open items for Dr. Navarro: review the Tagalog menu names in `data/strings.js` (tl block, "Study tools" lines); Listen mode was only tested for controls (no voice in the test browser) — try it on her phone; topic for the cross-book Topic Review not yet added in the other apps.
 
@@ -93,6 +94,8 @@ Open items for Dr. Navarro: review the Tagalog menu names in `data/strings.js` (
 - Icons: no original artwork in the repo; 1.0.2 was made by cropping `icon-512.png`. Quantize PNGs (PIL `quantize(256)`).
 - The glossary's "eros" entry is May's definition; do not `[[Eros]]`-link it in Freud content.
 - Summary sheet prints on 1 page for Ch1 and 2 pages for theorist chapters.
+- Glossary entries can belong to another theorist (aggression, narcissism, regression, unconscious, eros): define the chapter's sense in `terms` instead of linking.
+- When committing while a subagent is still writing a data file, `git add` named files only.
 
 ## 9. Files to re-attach
 - The book PDF `Theories_of_Personality_10th_ed.pdf` — needed for every new chapter. Not stored anywhere (copyrighted).
