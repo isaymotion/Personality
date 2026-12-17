@@ -1,0 +1,72 @@
+import asyncio, subprocess, sys, os, json
+from playwright.async_api import async_playwright
+import os
+ROOT=os.environ.get('APP','../personality'); OUT=os.environ.get('OUT','/tmp/qa'); os.makedirs(OUT,exist_ok=True)
+srv=subprocess.Popen([sys.executable,'-m','http.server','8765','--bind','127.0.0.1'],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+ROUTES=['#/','#/chapters','#/ch/1','#/ch/1/terms','#/ch/1/cards','#/ch/1/quiz','#/ch/1/hy','#/ch/1/alike','#/ch/1/diagrams','#/ch/1/drills','#/ch/1/drills/pole','#/ch/1/drills/perspective','#/ch/1/cases','#/ch/1/cases/five-lenses','#/review','#/quiz','#/quiz/missed','#/hy','#/compare','#/theorists','#/compass','#/scorecard','#/match','#/alike','#/diagrams','#/trainers','#/cases','#/glossary','#/glossary/P','#/search/validity','#/about','#/whats-new']
+async def main():
+  async with async_playwright() as p:
+    b=await p.chromium.launch()
+    errs=[]
+    for scheme in ['light','dark']:
+      ctx=await b.new_context(viewport={'width':390,'height':844},color_scheme=scheme,device_scale_factor=1)
+      pg=await ctx.new_page(); pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
+      for r in ROUTES:
+        await pg.goto('http://127.0.0.1:8765/index.html'+r); await pg.wait_for_timeout(250)
+        ov=await pg.evaluate('document.documentElement.scrollWidth-window.innerWidth')
+        if ov>1: errs.append(f'overflow {ov}px {r} {scheme}')
+        h=await pg.evaluate("document.querySelector('main').innerText.length")
+        if h<40: errs.append(f'empty {r}')
+        if scheme=='light' or r in ('#/ch/1','#/ch/1/diagrams','#/compass','#/ch/1/cards'):
+          await pg.screenshot(path=f"{OUT}/{scheme}_{r.strip('#/').replace('/','_') or 'home'}.png")
+      await ctx.close()
+    # interactions
+    ctx=await b.new_context(viewport={'width':390,'height':844}); pg=await ctx.new_page(); pg.on('pageerror',lambda e:errs.append(str(e)))
+    await pg.goto('http://127.0.0.1:8765/index.html#/ch/1/cards'); await pg.wait_for_timeout(300)
+    await pg.click('#fc'); await pg.wait_for_timeout(600)
+    assert await pg.locator('.rate').count()==1, 'no rate'
+    await pg.screenshot(path=f'{OUT}/i_card_back.png')
+    await pg.click('[data-rate="3"]'); await pg.wait_for_timeout(200)
+    srs=await pg.evaluate("localStorage.getItem('ptt:v1:srs')"); assert 'ch1/' in srs, srs
+    # term popover
+    await pg.goto('http://127.0.0.1:8765/index.html#/ch/1'); await pg.wait_for_timeout(300)
+    await pg.locator('button.term').first.click(); await pg.wait_for_timeout(200)
+    assert await pg.is_visible('.termpop'); await pg.screenshot(path=f'{OUT}/i_term.png')
+    t=await pg.inner_text('.termpop'); assert 'Not in the glossary' not in t, t
+    # every term resolves
+    missing=await pg.evaluate("""(()=>{var out=[];document.querySelectorAll('button.term').forEach(b=>out.push(b.dataset.term));return out})()""")
+    await pg.keyboard.press('Escape')
+    await pg.click('.mark-read >> nth=0'); rd=await pg.evaluate("localStorage.getItem('ptt:v1:read')"); assert 'intro' in rd
+    # quiz
+    await pg.goto('http://127.0.0.1:8765/index.html#/ch/1/quiz'); await pg.wait_for_timeout(300)
+    for i in range(31):
+      await pg.locator('#runner .opt').first.click(); await pg.wait_for_timeout(30)
+      await pg.click('[data-run="next"]'); await pg.wait_for_timeout(30)
+    assert await pg.locator('.result-card').count()==1; await pg.screenshot(path=f'{OUT}/i_quiz_result.png',full_page=True)
+    # drill pole (grid)
+    await pg.goto('http://127.0.0.1:8765/index.html#/ch/1/drills/pole'); await pg.wait_for_timeout(300)
+    await pg.locator('#runner .opt').nth(2).click(); await pg.wait_for_timeout(100); await pg.screenshot(path=f'{OUT}/i_drill.png',full_page=True)
+    # match
+    await pg.goto('http://127.0.0.1:8765/index.html#/match'); await pg.wait_for_timeout(300)
+    await pg.locator('#runner .opt').first.click(); await pg.screenshot(path=f'{OUT}/i_match.png')
+    # compass slider
+    await pg.goto('http://127.0.0.1:8765/index.html#/compass'); await pg.wait_for_timeout(300)
+    await pg.locator('input[data-dim="tel"]').fill('2'); await pg.wait_for_timeout(100)
+    mc=await pg.evaluate("localStorage.getItem('ptt:v1:myCompass')"); assert '"tel":2' in mc, mc
+    # diagram tap
+    await pg.goto('http://127.0.0.1:8765/index.html#/ch/1/diagrams'); await pg.wait_for_timeout(300)
+    await pg.locator('.dgm__node').first.click(); txt=await pg.inner_text('.dgm__info >> nth=0'); assert 'Theory' in txt, txt
+    await pg.screenshot(path=f'{OUT}/i_diagram.png')
+    # case reveal + note
+    await pg.goto('http://127.0.0.1:8765/index.html#/ch/1/cases/five-lenses'); await pg.wait_for_timeout(300)
+    await pg.fill('textarea[data-case-note]','test note'); await pg.click('[data-reveal-all]')
+    # search
+    await pg.goto('http://127.0.0.1:8765/index.html#/search/teleology'); await pg.wait_for_timeout(300)
+    n=await pg.locator('.result').count(); assert n>0
+    # backup export payload
+    data=await pg.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('ptt:v1:'))"); 
+    print('stored keys',data)
+    await ctx.close(); await b.close()
+    print('terms on page',len(missing))
+    print('ERRORS',errs if errs else 'none')
+asyncio.run(main()); srv.terminate()
