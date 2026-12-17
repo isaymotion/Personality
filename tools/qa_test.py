@@ -3,7 +3,7 @@ from playwright.async_api import async_playwright
 import os
 ROOT=os.environ.get('APP','../personality'); OUT=os.environ.get('OUT','/tmp/qa'); os.makedirs(OUT,exist_ok=True)
 srv=subprocess.Popen([sys.executable,'-m','http.server','8765','--bind','127.0.0.1'],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-ROUTES=['#/','#/chapters','#/ch/1','#/ch/1/terms','#/ch/1/cards','#/ch/1/quiz','#/ch/1/hy','#/ch/1/alike','#/ch/1/diagrams','#/ch/1/drills','#/ch/1/drills/pole','#/ch/1/drills/perspective','#/ch/1/cases','#/ch/1/cases/five-lenses','#/review','#/quiz','#/quiz/missed','#/hy','#/compare','#/theorists','#/compass','#/scorecard','#/match','#/alike','#/diagrams','#/trainers','#/cases','#/glossary','#/glossary/P','#/search/validity','#/about','#/whats-new']
+ROUTES=['#/','#/chapters','#/ch/1','#/ch/1/terms','#/ch/1/cards','#/ch/1/quiz','#/ch/1/hy','#/ch/1/alike','#/ch/1/diagrams','#/ch/1/drills','#/ch/1/drills/pole','#/ch/1/drills/perspective','#/ch/1/cases','#/ch/1/cases/five-lenses','#/review','#/quiz','#/quiz/missed','#/hy','#/compare','#/theorists','#/compass','#/scorecard','#/match','#/alike','#/diagrams','#/trainers','#/cases','#/ch/1/explain','#/ch/1/read/useful','#/exam','#/progress','#/plan','#/explain','#/notes','#/present/1','#/present/1/5','#/sheet/1','#/ch/2','#/ch/2/terms','#/ch/2/cards','#/ch/2/quiz','#/ch/2/hy','#/ch/2/alike','#/ch/2/diagrams','#/ch/2/drills','#/ch/2/explain','#/ch/2/cases','#/ch/2/theorist','#/theorist/2','#/present/2','#/sheet/2','#/match/theorist','#/versus','#/stages','#/lineage','#/case','#/glossary','#/glossary/P','#/search/validity','#/about','#/whats-new']
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch()
