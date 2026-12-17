@@ -10,7 +10,7 @@ window.BOOK = {
   CHAPTERS: [
     { n: 1, part: 'I', title: 'Introduction to Personality Theory', short: 'Introduction', theorist: '', status: 'ready' },
     { n: 2, part: 'II', title: 'Freud: Psychoanalysis', short: 'Freud', theorist: 'Freud', status: 'ready' },
-    { n: 3, part: 'II', title: 'Adler: Individual Psychology', short: 'Adler', theorist: 'Adler', status: 'soon' },
+    { n: 3, part: 'II', title: 'Adler: Individual Psychology', short: 'Adler', theorist: 'Adler', status: 'ready' },
     { n: 4, part: 'II', title: 'Jung: Analytical Psychology', short: 'Jung', theorist: 'Jung', status: 'soon' },
     { n: 5, part: 'II', title: 'Klein: Object Relations Theory', short: 'Klein', theorist: 'Klein', status: 'soon' },
     { n: 6, part: 'II', title: 'Horney: Psychoanalytic Social Theory', short: 'Horney', theorist: 'Horney', status: 'soon' },

@@ -4,6 +4,19 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.3.0',
+    date: '2026-12-18',
+    title: 'Chapter 3: Adler',
+    items: [
+      { type: 'content', text: 'Chapter 3 reader: Adler\u2019s individual psychology in 17 section summaries, from striving for success or superiority to the critique and concept of humanity.', href: '#/ch/3' },
+      { type: 'content', text: 'Chapter 3 practice: 60 flashcards, a 36-question quiz, 24 high-yield points, 9 look-alikes, 4 diagrams, 10 Explain it questions and 3 original cases.', href: '#/ch/3/cards' },
+      { type: 'feature', text: 'Mini-trainers: Which safeguarding tendency?, Which birth position?, Adler or Freud? and Personal superiority or success?', href: '#/ch/3/drills' },
+      { type: 'feature', text: 'Head-to-head: Freud and Adler now sit side by side, aspect by aspect.', href: '#/versus/2/3' },
+      { type: 'feature', text: 'Adler joins the Theorist cards, Humanity compass, Theory scorecard, Influences and timeline, the Running case and the Whose concept? match game, which now has two possible answers.', href: '#/ch/3/theorist' },
+      { type: 'update', text: 'Connections: people a theorist influenced are now listed separately from those who influenced the theorist.', href: '#/lineage' }
+    ]
+  },
+  {
     version: '1.2.1',
     date: '2026-12-18',
     title: 'Jump to a section',

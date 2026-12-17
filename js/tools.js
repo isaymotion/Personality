@@ -613,7 +613,7 @@ window.PTT_TOOLS = function (A) {
       var on = pick.indexOf(c.n) >= 0, next = on ? pick.filter(function (n) { return n !== c.n; }) : pick.concat([c.n]).slice(-3);
       return '<a class="filter" href="#/versus' + (next.length ? '/' + next.join('/') : '') + '" aria-pressed="' + on + '">' + esc(tName(c.n)) + '</a>';
     }).join('') + '</div>';
-    return h + chips + (all.length < 2 ? '<p class="muted">Only one theorist so far. Adler joins with Chapter 3, and the comparison becomes side by side.</p>' : '<p class="muted small">Choose up to three.</p>') +
+    return h + chips + (all.length < 2 ? '<p class="muted">Only one theorist so far. The comparison becomes side by side when the next theorist chapter is added.</p>' : '<p class="muted small">Choose up to three.</p>') +
       ASPECTS.map(function (a) {
         var cells = pick.filter(function (n) { return CH[n].profile[a[0]]; });
         if (!cells.length) return '';
@@ -654,7 +654,7 @@ window.PTT_TOOLS = function (A) {
   });
 
   /* ----- Influences and timeline ----- */
-  var REL = { mentor: 'Mentors and teachers', colleague: 'Colleagues', influence: 'Influences', follower: 'Followers', 'broke away': 'Broke away', family: 'Family' };
+  var REL = { mentor: 'Mentors and teachers', colleague: 'Colleagues', influence: 'Influenced by', influenced: 'Influenced', follower: 'Followers', biographer: 'Biographers and editors', 'broke away': 'Broke away', family: 'Family' };
   function relationsBlock(n) {
     var d = CH[n], by = {}, out = '<h2>Connections</h2>';
     (d.relations || []).forEach(function (r) { (by[r.type] = by[r.type] || []).push(r); });
