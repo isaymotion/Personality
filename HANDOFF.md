@@ -67,6 +67,7 @@ python3 $D/scripts/make_offline_list.py . && python3 $D/scripts/check_sw.py .   
 python3 $D/scripts/check_design.py . --browser; rm -rf _qa                            # "PASS — design contract met"
 APP=/home/claude/personality python3 /home/claude/devtools/tools/qa_test.py           # last line "ERRORS none"
 APP=/home/claude/personality python3 /home/claude/devtools/tools/qa_off.py            # saved / offline load ok / other cache kept
+for t in qa_tools qa_views qa_jump; do APP=/home/claude/personality python3 /home/claude/devtools/tools/$t.py | tail -3; done   # each ends "ERRORS none"; look at the screenshots in /tmp/qa1..3
 node -e "global.window={};require('./data/chNN.js')"                                  # syntax check
 ```
 
