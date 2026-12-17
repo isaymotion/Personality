@@ -4,7 +4,7 @@
 - Study web app for Feist, Roberts & Feist, *Theories of Personality*, 10th ed., for incoming psychiatry residents (MMWGH). Built **one chapter per chat**.
 - Repo `isaymotion/personality` (lowercase), branch `main` = the published site. Live: https://isaymotion.github.io/personality/
 - Tools + this doc: branch `dev-tools` (not published). Project doc copy: `claude/handoff.md`.
-- Current version **1.3.0** (Chapters 1–3, study tools, comparison tools, jump to a section).
+- Current version **1.4.0** (Chapters 1–4, study tools, comparison tools, jump to a section, bars that hide on scroll, section list beside the text).
 
 ## 2. Fixed rules
 - Load skills `isaymotion-study-app` + `isaymotion-app-design` before building; `study-app-chapter-add` for a new chapter.
@@ -18,7 +18,8 @@
 ## 3. Architecture and data formats
 Plain HTML/CSS/JS, no build. `index.html`, `css/app.css`, `js/tools.js` (loaded BEFORE app.js; defines `window.PTT_TOOLS(api)`), `js/app.js` (shell + STUDY FEATURES; calls `PTT_TOOLS` with an API object and exposes hooks in `EXT`), `data/book.js` (+ `BOOK.LINKS` cross-app links), `data/glossary.js`, `data/strings.js` (en/tl; `nav.<route>`, `nav.g.<group>`, `tab.<tab>` keys are optional per-language labels), `data/chNN.js`, `sw.js`, `offline-files.json`, `icons/`.
 
-**js/tools.js** routes: `#/exam[/run|/result]` `#/progress` `#/plan` `#/explain` `#/notes` `#/present/N[/slide]` `#/sheet/N` `#/versus[/a/b/c]` `#/stages` `#/lineage` `#/case`; chapter tab `#/ch/N/explain`; section deep link `#/ch/N/read/<sec id>`. Storage keys added: stats, days, exams, examOpts, explain, notes, marks, plan, newPerDay, listen.
+**js/tools.js** routes: `#/exam[/run|/result]` `#/progress` `#/plan` `#/explain` `#/notes` `#/present/N[/slide]` `#/sheet/N` `#/versus[/a/b/c]` `#/stages` `#/lineage` `#/case`; chapter tab `#/ch/N/explain`; section deep link `#/ch/N/read/<sec id>`. Storage keys added: stats, days, exams, examOpts, explain, notes, marks, plan, newPerDay, listen. In app.js since 1.4.0: `secNav` (`'bar'` or unset = beside the text).
+**Read page layout (1.4.0):** `css/app.css` shows `.jumpnav--side` beside the text at `(min-width:1000px) and (orientation:landscape),(min-width:1280px)` unless `html[data-secnav="bar"]` (Aa > Section list, `secNavSeg()` / `applySecNav()` in app.js; strings `secnav.*`). `.toolbar` and `.jump` slide away on scroll down via the tab bar's `body.tabbar-hidden` class (CSS only; `.jump` stays while its list is open).
 **EXT hooks** (app.js → tools.js): verdict, missedLink, answered, active, sec, chActions, afterCh, home, compare, theorist, readEnd.
 CSS class names already taken by app.js features: `.stage` (flashcard), `.rate` / `data-rate` (flashcard rating) — tools use `.stg`, `.xrate`, `data-xrate`. Check for clashes before adding classes.
 
@@ -45,14 +46,14 @@ caseLens:{original:true, a:'formulation of the running patient (Ramon, CH[1].cas
 humanity:{det:{v:-2..2, why}, opt, tel, unc, soc, uni},     // negative = left pole
 scorecard:{research:{r, why, implied?}, falsifiable, organizes, guides, consistent, parsimonious}  // implied:true when the book gives no rating word
 ```
-Counts — Ch1: 10 sections, 48 cards, 31 quiz, 18 HY, 9 look-alikes, 5 drills, 3 cases, 4 diagrams, 9 explain, 6 discuss. Ch2: 18 sections, 70 cards, 40 quiz, 26 HY, 10 look-alikes, 4 drills, 3 cases, 4 diagrams, 10 explain, 6 discuss, 20 match. Ch3: 17 sections, 60 cards, 36 quiz, 24 HY, 9 look-alikes, 4 drills, 3 cases, 4 diagrams, 10 explain, 6 discuss, 20 match, no `stages`.
+Counts — Ch1: 10 sections, 48 cards, 31 quiz, 18 HY, 9 look-alikes, 5 drills, 3 cases, 4 diagrams, 9 explain, 6 discuss. Ch2: 18 sections, 70 cards, 40 quiz, 26 HY, 10 look-alikes, 4 drills, 3 cases, 4 diagrams, 10 explain, 6 discuss, 20 match. Ch3: 17 sections, 60 cards, 36 quiz, 24 HY, 9 look-alikes, 4 drills, 3 cases, 4 diagrams, 10 explain, 6 discuss, 20 match, no `stages`. Ch4: 19 sections, 70 cards, 40 quiz, 26 HY, 10 look-alikes, 4 drills (12 items each), 3 cases, 4 diagrams, 10 explain, 6 discuss, 20 match, 41 terms, 16 relations, `stages` without from/to (order-only row).
 
 ## 4. Per-chapter recipe
 1. `tools/extract_chapter.sh BOOK.pdf FIRST LAST /tmp/chN.txt` (PDF pages below; book page = PDF page − 21).
 2. Draft `data/chNN.js` (subagent prompt: give the schema above, counts, "content only from /tmp/chN.txt", the term-resolution check). Read the Critique and Concept of Humanity paragraphs yourself (`grep -n "Concept of Humanity" /tmp/chN.txt`) and confirm the six ratings and six placements; mark `implied: true` where there is no rating word.
 3. Fact-check with a Sonnet subagent against /tmp/chN.txt (report only), apply fixes.
 4. Register: `<script src="data/chNN.js">` after the previous chapter in `index.html`; add `'./data/chNN.js'` to `CORE` in `sw.js`; `status:'ready'` in `data/book.js`. Add `BOOK.LINKS[n]` only for chapters verified in the other apps (already filled for 1–10, 12, 13, 16).
-5. Changelog entry + version bump (next: **1.4.0** for Ch4), `make_offline_list.py`, `check_sw.py`, `check_design.py --browser`, `tools/qa_test.py` (add the new chapter's routes to ROUTES), term check.
+5. Changelog entry + version bump (next: **1.5.0** for Ch5), `make_offline_list.py`, `check_sw.py`, `check_design.py --browser`, `tools/qa_test.py` (add the new chapter's routes to ROUTES), `node tools/termcheck.js <app folder>` (edit its chapter list: links resolve, no `[[` outside sections, no duplicate diagram/case/drill/look-alike ids across chapters).
 6. Commit + `git -c push.negotiate=true push origin main`. Update this doc (dev-tools and project doc).
 
 PDF page ranges: Ch4 Jung 128–169 · Ch5 Klein 170–199 · Ch6 Horney 200–226 · Ch7 Erikson 227–262 · Ch8 Fromm 263–291 · Ch9 Maslow 293–329 · Ch10 Rogers 330–365 · Ch11 May 366–397 · Ch12 Allport 399–428 · Ch13 McCrae & Costa 429–455 · Ch14 Eysenck 457–483 · Ch15 Buss 484–515 · Ch16 Skinner 517–554 · Ch17 Bandura 555–589 · Ch18 Rotter & Mischel 590–630 · Ch19 Kelly 631–660 · Glossary 661–675.
@@ -78,13 +79,16 @@ node -e "global.window={};require('./data/chNN.js')"                            
 | Study tools: exam, progress, explain, presenter, notes, listen, summary sheet, plan, re-read links (1.1.0) | Done |
 | Comparison tools: head-to-head, stages by age, influences/timeline, running case; cross-app links; Tagalog menu names (1.2.0) | Done |
 | Jump to a section on Read: sticky drop-down under the chapter tools below 1280 px, sticky sidebar with scroll-spy above (1.2.1) | Done |
-| Ch 1 Introduction, Ch 2 Freud, Ch 3 Adler | Done |
-| Ch 4–19 | Not started ("Coming soon") |
+| Chapter tools and Jump to a section hide on scroll down; section list beside the text on landscape screens with an Aa option (1.4.0) | Done |
+| Ch 1 Introduction, Ch 2 Freud, Ch 3 Adler, Ch 4 Jung | Done |
+| Ch 5–19 | Not started ("Coming soon") |
 
 ## 7. Next step
-Chapter 4, Jung (PDF 128–169) → 1.4.0. Use `data/ch03.js` as the pattern (give the drafting subagent the verified scorecard `r` and humanity `v` values up front, as was done for Adler: read the Critique and Concept of Humanity paragraphs first). Jung has stages (childhood, youth, middle life, old age): include `stages` with numeric ages only if the chapter states them. Relations: Freud `ch:2`; check the match cues do not repeat Freud's or Adler's. Timeline `y` must start with a 4-digit year to appear in the combined timeline (Adler's two childhood events use 'Age 4' / 'Age 5' because the chapter gives ages only).
+Chapter 5, Klein (PDF 170–199, book pp. 149–178) → 1.5.0. Use `data/ch04.js` as the pattern. Same flow as Ch4: read the Critique and Concept of Humanity paragraphs first and give the drafting subagent the verified scorecard `r` and humanity `v` values; Opus drafts, Sonnet fact-checks (report only), Claude decides relations types, stages, case lens and reviews the diagrams. Klein has positions and stages (paranoid-schizoid, depressive; the chapter also covers Mahler, Kohut, Bowlby, Ainsworth): include `stages` with numeric ages only where the chapter states them. Relations: Freud `ch:2`; check match cues against Freud, Adler and Jung. `BOOK.LINKS[5]` is already filled.
 
-Open items for Dr. Navarro: review the Tagalog menu names in `data/strings.js` (tl block, "Study tools" lines); Listen mode was only tested for controls (no voice in the test browser) — try it on her phone; topic for the cross-book Topic Review not yet added in the other apps.
+Separate job agreed with Dr. Navarro (not started): give the "section list beside the text" option (Kaplan-style, as built here in 1.4.0) to her other **book study apps** (Stahl, DSMVapp, sheatrainer and any other repo with chapter reading pages; KaplanStudy already has it). Survey the repos first and show her the list of apps before publishing anything. The hide-on-scroll bars are in the `isaymotion-app-design` / `isaymotion-study-app` skill proposals (she saves them from the card); the side-list pattern is not in the skills yet.
+
+Open items for Dr. Navarro: review the Tagalog menu names in `data/strings.js` (tl block, "Study tools" lines) and the three new `secnav.*` Tagalog strings; Listen mode was only tested for controls (no voice in the test browser) — try it on her phone; topic for the cross-book Topic Review not yet added in the other apps; she asked about the unused space right of the text on her tablet (the side list now fills it; a "Reading width" setting in Aa was offered and not chosen).
 
 ## 8. Pitfalls
 - Push 403 until the repo is attached with `add_repo` (owner isaymotion, repo personality, access push).
@@ -97,6 +101,14 @@ Open items for Dr. Navarro: review the Tagalog menu names in `data/strings.js` (
 - Summary sheet prints on 1 page for Ch1 and 2 pages for theorist chapters.
 - Glossary entries can belong to another theorist (aggression, narcissism, regression, unconscious, eros): define the chapter's sense in `terms` instead of linking.
 - When committing while a subagent is still writing a data file, `git add` named files only.
+- Book page = PDF page − 21, so a chapter's `pages` starts at its first PDF page − 21 (Ch4 = 107–148; the drafter guessed 106). Check section `p` ranges against the printed page numbers too.
+- Drill ids, like diagram, case and look-alike ids, must be unique across chapters (Ch2 already uses drill id `stage`; Ch4's is `life-stage`). `tools/termcheck.js` reports duplicates.
+- `data/ch04.js` stores typographic characters as `\uXXXX` escapes: when patching it with Python, escape the search and replacement strings the same way.
+- Where the book gives no rating word (falsifiability for Jung), say so in cards, HY and Explain it items as well as `implied: true` in the scorecard. Do not write "the book's six ratings".
+- `relations` is for people the chapter actually connects to the theorist. Removed from the Ch4 draft: Adler (only compared), Dieterich (a source of evidence), G. Stanley Hall (host), Spielrein (no allowed type fits). Do not take first names from the reference list.
+- A theorist whose `stages` have no from/to shows as an order-only row under the shared age axis on Stages by age (Jung); its `note` must say the positions are not ages.
+- Presenter: a few long slides scroll at 1280×720 (Ch3: 4 slides, Ch4: 9); accepted, the slide scrolls.
+- New QA: `tools/qa_side.py` (side list vs drop-down at six screen sizes, Aa option, reload) and `tools/qa_hide.py` (bars hide on scroll); both take APP and need no arguments.
 
 ## 9. Files to re-attach
 - The book PDF `Theories_of_Personality_10th_ed.pdf` — needed for every new chapter. Not stored anywhere (copyrighted).
