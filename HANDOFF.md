@@ -4,7 +4,7 @@
 - Study web app for Feist, Roberts & Feist, *Theories of Personality*, 10th ed., for incoming psychiatry residents (MMWGH). Built **one chapter per chat**.
 - Repo `isaymotion/personality` (lowercase), branch `main` = the published site. Live: https://isaymotion.github.io/personality/
 - Tools + this doc: branch `dev-tools` (not published). Project doc copy: `claude/handoff.md`.
-- Current version **1.5.0** (Chapters 1–5, study tools, comparison tools, jump to a section, bars that hide on scroll, section list beside the text).
+- Current version **1.5.1** (Chapters 1–5, study tools, comparison tools, jump to a section, bars that hide on scroll, section list beside the text).
 
 ## 2. Fixed rules
 - Load skills `isaymotion-study-app` + `isaymotion-app-design` before building; `study-app-chapter-add` for a new chapter.
@@ -13,7 +13,7 @@
 - Content **only from the book**. Original practice items (cases, some drill items, running-case lens, discussion prompts) carry `original: true` / an "Original practice" or "written for this app" label.
 - Paraphrase; no long verbatim book passages.
 - Every publish: bump version in `data/app-meta.js`, `sw.js` VERSION and top of `data/changelog.js` (all equal), run `make_offline_list.py`, `check_sw.py` must PASS.
-- Her preference: subagents for simpler tasks. What worked for Ch2: an Opus subagent drafts `chNN.js` from the extracted text with the full schema spec; a Sonnet subagent fact-checks (report only); Claude checks the scorecard, humanity, stages and case lens against the text itself, decides, and reviews screenshots.
+- Her preference: subagents for simpler tasks. What works (Ch2–Ch5): an Opus subagent drafts `chNN.js` from `tools/prompts/draft_chapter.md`; a Sonnet subagent fact-checks from `tools/prompts/factcheck_chapter.md` (report only); Claude reads the Critique and Concept of Humanity itself first, decides relations, stages, case lens and every fact-check point, and reviews the diagram screenshots.
 
 ## 3. Architecture and data formats
 Plain HTML/CSS/JS, no build. `index.html`, `css/app.css`, `js/tools.js` (loaded BEFORE app.js; defines `window.PTT_TOOLS(api)`), `js/app.js` (shell + STUDY FEATURES; calls `PTT_TOOLS` with an API object and exposes hooks in `EXT`), `data/book.js` (+ `BOOK.LINKS` cross-app links), `data/glossary.js`, `data/strings.js` (en/tl; `nav.<route>`, `nav.g.<group>`, `tab.<tab>` keys are optional per-language labels), `data/chNN.js`, `sw.js`, `offline-files.json`, `icons/`.
@@ -50,10 +50,10 @@ Counts — Ch1: 10 sections, 48 cards, 31 quiz, 18 HY, 9 look-alikes, 5 drills, 
 
 ## 4. Per-chapter recipe
 1. `tools/extract_chapter.sh BOOK.pdf FIRST LAST /tmp/chN.txt` (PDF pages below; book page = PDF page − 21).
-2. Draft `data/chNN.js` (subagent prompt: give the schema above, counts, "content only from /tmp/chN.txt", the term-resolution check). Read the Critique and Concept of Humanity paragraphs yourself (`grep -n "Concept of Humanity" /tmp/chN.txt`) and confirm the six ratings and six placements; mark `implied: true` where there is no rating word.
-3. Fact-check with a Sonnet subagent against /tmp/chN.txt (report only), apply fixes.
+2. Draft `data/chNN.js` (fill in `tools/prompts/draft_chapter.md`; the drafter must finish with `node tools/chapter_verify.js <app> N /tmp/chN.txt` at `ERRORS 0`). Read the Critique and Concept of Humanity paragraphs yourself (`grep -n "Concept of Humanity" /tmp/chN.txt`) and confirm the six ratings and six placements; mark `implied: true` where there is no rating word.
+3. Fact-check with a Sonnet subagent (`tools/prompts/factcheck_chapter.md`, report only); apply fixes with `tools/patch_data.py`, then rerun `chapter_verify.js` (a fix can reintroduce a 13-word overlap: this caused 1.5.1).
 4. Register: `<script src="data/chNN.js">` after the previous chapter in `index.html`; add `'./data/chNN.js'` to `CORE` in `sw.js`; `status:'ready'` in `data/book.js`. Add `BOOK.LINKS[n]` only for chapters verified in the other apps (already filled for 1–10, 12, 13, 16).
-5. Changelog entry + version bump (next: **1.6.0** for Ch6), `make_offline_list.py`, `check_sw.py`, `check_design.py --browser`, `tools/qa_test.py` (add the new chapter's routes to ROUTES), `node tools/termcheck.js <app folder> [N]` (checks the newest chapter by default: links resolve, no `[[` outside sections, no duplicate diagram/case/drill/look-alike ids across chapters).
+5. Changelog entry + version bump (next: **1.6.0** for Ch6; in `qa_views.py` point the four chapter routes at the new chapter), `make_offline_list.py`, `check_sw.py`, `check_design.py --browser`, `tools/qa_test.py` (add the new chapter's routes to ROUTES), `node tools/termcheck.js <app folder> [N]` (checks the newest chapter by default: links resolve, no `[[` outside sections, no duplicate diagram/case/drill/look-alike ids across chapters).
 6. Commit + `git -c push.negotiate=true push origin main`. Update this doc (dev-tools and project doc).
 
 PDF page ranges: Ch4 Jung 128–169 · Ch5 Klein 170–199 · Ch6 Horney 200–226 · Ch7 Erikson 227–262 · Ch8 Fromm 263–291 · Ch9 Maslow 293–329 · Ch10 Rogers 330–365 · Ch11 May 366–397 · Ch12 Allport 399–428 · Ch13 McCrae & Costa 429–455 · Ch14 Eysenck 457–483 · Ch15 Buss 484–515 · Ch16 Skinner 517–554 · Ch17 Bandura 555–589 · Ch18 Rotter & Mischel 590–630 · Ch19 Kelly 631–660 · Glossary 661–675.
@@ -70,6 +70,10 @@ APP=/home/claude/personality python3 /home/claude/devtools/tools/qa_test.py     
 APP=/home/claude/personality python3 /home/claude/devtools/tools/qa_off.py            # saved / offline load ok / other cache kept
 for t in qa_tools qa_views qa_jump; do APP=/home/claude/personality python3 /home/claude/devtools/tools/$t.py | tail -3; done   # each ends "ERRORS none"; look at the screenshots in /tmp/qa1..3
 node -e "global.window={};require('./data/chNN.js')"                                  # syntax check
+node /home/claude/devtools/tools/chapter_verify.js /home/claude/personality N /tmp/chN.txt   # ERRORS 0, 13-word overlaps: 0
+node /home/claude/devtools/tools/termcheck.js /home/claude/personality                # unresolved [] ... 0
+APP=/home/claude/personality CH=N python3 /home/claude/devtools/tools/qa_shots.py     # /tmp/dg0..3.png (the four diagrams), /tmp/s_st.png, s_th.png, s_sc.png: look at them
+APP=/home/claude/personality python3 /home/claude/devtools/tools/qa_side.py | tail -1 # ERRORS none
 ```
 
 ## 6. Status
@@ -84,7 +88,7 @@ node -e "global.window={};require('./data/chNN.js')"                            
 | Ch 6–19 | Not started ("Coming soon") |
 
 ## 7. Next step
-Chapter 6, Horney (PDF 200–226, book pp. 179–205) → 1.6.0. Use `data/ch05.js` as the pattern and the Ch5 drafting and fact-check prompts as the model (they are the Ch4 prompts plus the lessons in section 8; the drafter's own checker from Ch5 covered ids across chapters, 13-word overlap with the text and diagram overlap, so ask for the same). Read the Critique and Concept of Humanity paragraphs first and give the drafter the verified scorecard `r` and humanity `v` values (scale: very high = ±2, high = ±1, moderate = 0). Horney has no age stages: omit `stages` as for Adler unless the chapter gives them. Relations: Freud `ch:2`; the Klein chapter says Horney analyzed Melitta and Klein analyzed Horney's two youngest daughters (Klein `ch:5` only if the Horney chapter itself says so). Check match cues against Freud, Adler, Jung and Klein. `BOOK.LINKS[6]` is already filled.
+Chapter 6, Horney (PDF 200–226, book pp. 179–205) → 1.6.0. Use `data/ch05.js` as the pattern and the two prompt templates in `tools/prompts/`. Read the Critique and Concept of Humanity paragraphs first and give the drafter the verified scorecard `r` and humanity `v` values (scale: very high = ±2, high = ±1, moderate = 0). Horney has no age stages: omit `stages` as for Adler unless the chapter gives them. Relations: Freud `ch:2`; the Klein chapter says Horney analyzed Melitta and Klein analyzed Horney's two youngest daughters (Klein `ch:5` only if the Horney chapter itself says so). Check match cues against Freud, Adler, Jung and Klein. `BOOK.LINKS[6]` is already filled.
 
 Section-list rollout to the other book study apps: **done 2026-12-18**. Stahl 34.7.0, DSMVapp 60.7.0, KaplanStudy 90.9.0 (shared `.guide/.toc` code: Aa > Section list, `html[data-secnav="bar"]`, side list kept at 1100–1299 px landscape with the menu open, drop-down when upright or under 1100 px, `.toc-mobile` hides on scroll); sheatrainer 11.7.0, motivational 1.23.0 and cbt 1.4.0 (new side list + `Jump to a section` bar; Shea and MI use a 1100 px landscape threshold because their menu is docked at 1024 px). Same store key `secNav` and strings `secnav.*` everywhere. Left out by agreement: MMWGHmanual, PsychDrugs, StahlReviewer, MHact, DOHMentalHealth (short pages or separate code). The patch, spec and test scripts used are in `tools/rollout/` on dev-tools (`patch_toc.py`, `SPEC.md`, `qa_secnav.py`, `release.py`).
 
