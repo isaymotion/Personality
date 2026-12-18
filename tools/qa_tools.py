@@ -23,7 +23,7 @@ async def main():
     assert '1 of 9' in await pg.inner_text('[data-explain-tally]'); await pg.screenshot(path=f'{OUT}/explain.png')
     # exam
     await go('#/exam'); await pg.screenshot(path=f'{OUT}/exam_setup.png',full_page=True)
-    await pg.locator('input[name="count"][value="10"]').check(force=True); await pg.click('[data-exam-setup] button[type=submit]'); await pg.wait_for_timeout(300)
+    await pg.evaluate("()=>{const i=document.querySelector('input[name=\"count\"][value=\"10\"]');i.scrollIntoView({block:'center'});i.click()}"); await pg.click('[data-exam-setup] button[type=submit]'); await pg.wait_for_timeout(300)
     for i in range(10):
       await pg.locator('#exam .opt').nth(i%4).click(); await pg.wait_for_timeout(30)
       if i==3: await pg.click('[data-x="flag"]'); await pg.screenshot(path=f'{OUT}/exam_run.png',full_page=True)

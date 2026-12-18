@@ -8,7 +8,7 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(); errs=[]
     c=await b.new_context(viewport={'width':390,'height':844}); pg=await c.new_page(); pg.on('pageerror',lambda e:errs.append(str(e)))
-    for r,n in [('#/versus','versus'),('#/ch/9/theorist','theorist3'),('#/ch/9/diagrams','diagrams3'),('#/stages','stages'),('#/lineage','lineage'),('#/case','case'),('#/ch/2/theorist','theorist'),('#/scorecard','scorecard'),('#/compass','compass'),('#/ch/2/diagrams','diagrams'),('#/ch/2','read')]:
+    for r,n in [('#/versus','versus'),('#/ch/10/theorist','theorist3'),('#/ch/10/diagrams','diagrams3'),('#/stages','stages'),('#/lineage','lineage'),('#/case','case'),('#/ch/2/theorist','theorist'),('#/scorecard','scorecard'),('#/compass','compass'),('#/ch/2/diagrams','diagrams'),('#/ch/2','read')]:
       await pg.goto(U+r); await pg.wait_for_timeout(350)
       if n=='stages': await pg.locator('.stg').nth(2).click()
       if n=='case': await pg.locator('details.lens summary').first.click()
