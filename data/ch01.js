@@ -444,12 +444,12 @@ window.CH[1] = {
       { from: 'data', to: 'theory', label: 'reshape', bend: 28 },
       { from: 'theory', to: 'data', label: 'gives meaning', bend: 70, dash: true }
     ] },
-    { id: 'relatives', title: 'Theory and its relatives', src: 'Pages 5\u20137', w: 380, h: 330, nodes: [
+    { id: 'relatives', title: 'Theory and its relatives', src: 'Pages 5\u20137', w: 380, h: 420, nodes: [
       { id: 'phil', x: 190, y: 42, w: 240, label: 'Philosophy', tone: 'd', text: 'Much **broader**: love of wisdom pursued by reasoning, not controlled studies. Deals with **oughts and shoulds**. Theory is closest to its branch **epistemology**.' },
-      { id: 'theory', x: 190, y: 165, w: 110, label: 'Theory', tone: 'a', text: 'Related assumptions \u2192 deductive reasoning \u2192 testable hypotheses. If-then statements, without judging outcomes as good or bad.' },
-      { id: 'spec', x: 62, y: 165, w: 104, label: 'Speculation', tone: 'b', text: 'One of the two **cornerstones** of theory building (with empirical observation); must not run ahead of controlled observation.' },
-      { id: 'tax', x: 318, y: 165, w: 104, label: 'Taxonomy', tone: 'c', text: 'Classification by natural relationships. Not a theory, but it **can become one** when it generates hypotheses and explains findings (the Big Five).' },
-      { id: 'hyp', x: 190, y: 288, w: 150, label: 'Hypothesis', tone: 'b', text: '**Narrower**: an educated guess specific enough to test. One theory can generate thousands.' }
+      { id: 'theory', x: 190, y: 250, w: 130, label: 'Theory', tone: 'a', text: 'Related assumptions \u2192 deductive reasoning \u2192 testable hypotheses. If-then statements, without judging outcomes as good or bad.' },
+      { id: 'spec', x: 66, y: 140, w: 112, label: 'Speculation', tone: 'b', text: 'One of the two **cornerstones** of theory building (with empirical observation); must not run ahead of controlled observation.' },
+      { id: 'tax', x: 314, y: 140, w: 112, label: 'Taxonomy', tone: 'c', text: 'Classification by natural relationships. Not a theory, but it **can become one** when it generates hypotheses and explains findings (the Big Five).' },
+      { id: 'hyp', x: 190, y: 378, w: 150, label: 'Hypothesis', tone: 'b', text: '**Narrower**: an educated guess specific enough to test. One theory can generate thousands.' }
     ], edges: [
       { from: 'phil', to: 'theory', label: 'broader than', dash: true },
       { from: 'spec', to: 'theory' },

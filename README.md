@@ -4,7 +4,7 @@ Chapter-by-chapter study companion for Feist, Feist & Roberts' Theories of Perso
 
 **Live site:** https://isaymotion.github.io/personality/ (repo `isaymotion/personality`)
 
-Chapters are added one at a time. **Ready: Chapters 1 to 9.** Chapters 10 to 19 show as "Coming soon".
+Chapters are added one at a time. **Ready: Chapters 1 to 10.** Chapters 11 to 19 show as "Coming soon".
 
 ## Features
 

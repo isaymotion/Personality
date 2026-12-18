@@ -1085,7 +1085,12 @@
         var bend = e2.bend || 0, nx = -(p2[1] - p1[1]), ny = p2[0] - p1[0], len = Math.sqrt(nx * nx + ny * ny) || 1;
         var cx = mx + nx / len * bend, cy = my + ny / len * bend;
         return '<path class="dgm__edge' + (e2.dash ? ' is-dash' : '') + '" d="M' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1) + ' Q' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1) + '" marker-end="url(#ah-' + esc(id) + ')"' + (e2.both ? ' marker-start="url(#ah-' + esc(id) + ')"' : '') + '/>' +
-          (e2.label ? '<text class="dgm__elabel" x="' + ((mx + cx) / 2).toFixed(1) + '" y="' + ((my + cy) / 2 - 6).toFixed(1) + '" text-anchor="middle">' + esc(e2.label) + '</text>' : '');
+          (e2.label ? (function () {
+            var lx = (mx + cx) / 2, ly = (my + cy) / 2 - 6, anchor = 'middle', ox = nx / len * bend;
+            if (bend && Math.abs(nx) > 2.5 * Math.abs(ny)) { anchor = ox > 0 ? 'start' : 'end'; lx += ox > 0 ? 7 : -7; ly += 10; }
+            else if (!bend && Math.abs(nx) > 2.5 * Math.abs(ny) && len < 40) { anchor = 'start'; lx += 9; ly += 10; }   // short vertical arrow: label beside it, not on it
+            return '<text class="dgm__elabel" x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + anchor + '">' + esc(e2.label) + '</text>';
+          })() : '');
       }).join('') +
       dg.nodes.map(function (nd) {
         var w = nd.w || 150, h = nd.h || 52, lines = String(nd.label).split('\n');
@@ -1187,14 +1192,18 @@
         ? '<div class="chips" role="group" aria-label="Show theorists">' + theorists.map(function (c, i) { var on = shown.indexOf(c.n) >= 0; return '<button type="button" class="chip' + (on ? ' chip--on' : '') + '" data-show-th="' + c.n + '" aria-pressed="' + on + '"><span class="dot" style="background:' + DOT_COLORS[i % DOT_COLORS.length] + '"></span>' + esc(c.short) + '</button>'; }).join('') + '</div>'
         : '<div class="callout"><p class="callout__title">Theorists join from Chapter 2</p>Each theorist chapter ends with \u201cConcept of Humanity\u201d, where the book places the theorist on these six dimensions. They will appear here as markers you can overlay. For now, set your own position.</div>') +
       '<div class="compass">' + BOOK.HUMANITY.map(function (dm) {
-        var v = has(mine, dm.id) ? mine[dm.id] : 0, pct = (v + 2) * 25;
-        var marks = theorists.map(function (c, i) {
-          var h = CH[c.n].humanity[dm.id]; if (!h || shown.indexOf(c.n) < 0) return '';
-          return '<span class="cmark" style="left:' + ((h.v + 2) * 25) + '%;--dc:' + DOT_COLORS[i % DOT_COLORS.length] + '" title="' + esc(c.short + ': ' + (h.why || '')) + '"><span class="cmark__l">' + esc(c.short) + '</span></span>';
+        var v = has(mine, dm.id) ? mine[dm.id] : 0;
+        /* five columns, one per position: every theorist at a position is listed by name, so names never overlap */
+        var cols = [-2, -1, 0, 1, 2].map(function (pos) {
+          var who = theorists.map(function (c, i) {
+            var h = CH[c.n].humanity[dm.id]; if (!h || shown.indexOf(c.n) < 0 || h.v !== pos) return '';
+            return '<span class="cwho" role="listitem" title="' + esc(c.short + ': ' + (h.why || '')) + '"><span class="dot" style="background:' + DOT_COLORS[i % DOT_COLORS.length] + '"></span>' + esc(c.short) + '</span>';
+          }).join('');
+          return '<div class="ccol' + (pos === v ? ' ccol--me' : '') + '" data-pos="' + pos + '" role="list" aria-label="' + esc(posLabel(dm, pos)) + '"><span class="ccol__tick" aria-hidden="true"></span>' + who + (pos === v ? '<span class="cwho cwho--me">You</span>' : '') + '</div>';
         }).join('');
         var whys = theorists.filter(function (c) { return CH[c.n].humanity[dm.id] && shown.indexOf(c.n) >= 0; }).map(function (c) { return '<li><strong>' + esc(c.short) + ':</strong> ' + richText(CH[c.n].humanity[dm.id].why || '') + '</li>'; }).join('');
         return '<div class="cdim"><div class="cdim__poles"><span>' + esc(dm.left) + '</span><span>' + esc(dm.right) + '</span></div><p class="cdim__q">' + esc(dm.q) + '</p>' +
-          '<div class="cdim__track"><div class="cdim__rail"></div>' + marks + '<span class="cmark cmark--me" style="left:' + pct + '%"><span class="cmark__l">You</span></span></div>' +
+          '<div class="cdim__cols">' + cols + '</div>' +
           '<label class="cdim__me"><span class="sr-only">Your position on ' + esc(dm.left + ' versus ' + dm.right) + '</span><input type="range" min="-2" max="2" step="1" value="' + v + '" data-dim="' + dm.id + '" aria-valuetext="' + esc(posLabel(dm, v)) + '"></label><p class="cdim__val">You: ' + esc(posLabel(dm, v)) + '</p>' +
           (dm.note ? '<p class="muted small">' + esc(dm.note) + '</p>' : '') + (whys ? '<ul class="cdim__why">' + whys + '</ul>' : '') + '</div>';
       }).join('') + '</div><p class="muted small">Your positions are a personal reflection, saved only on this device. Theorist positions come from each chapter\u2019s Concept of Humanity section.</p></div>';
@@ -1205,7 +1214,8 @@
     var mine = store.get('myCompass', {}) || {}, v = +e.target.value; mine[dim] = v; store.set('myCompass', mine);
     var dm = BOOK.HUMANITY.filter(function (x) { return x.id === dim; })[0], box = e.target.closest('.cdim');
     e.target.setAttribute('aria-valuetext', posLabel(dm, v));
-    box.querySelector('.cmark--me').style.left = ((v + 2) * 25) + '%';
+    var me = box.querySelector('.cwho--me'), cols = box.querySelectorAll('.ccol');
+    for (var i = 0; i < cols.length; i++) { var on = +cols[i].getAttribute('data-pos') === v; cols[i].classList.toggle('ccol--me', on); if (on && me) cols[i].appendChild(me); }
     box.querySelector('.cdim__val').textContent = 'You: ' + posLabel(dm, v);
   });
   main.addEventListener('click', function (e) {

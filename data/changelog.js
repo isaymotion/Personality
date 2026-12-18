@@ -4,6 +4,19 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.10.0',
+    date: '2026-12-18',
+    title: 'Chapter 10: Rogers',
+    items: [
+      { type: 'content', text: 'Chapter 10 reader: Rogers\u2019s person-centered theory in 19 section summaries, from his life and the formative and actualizing tendencies to the self-concept and ideal self, levels of awareness, positive regard, conditions of worth, incongruence, defensiveness and disorganization, the three therapist conditions, the seven stages of therapeutic change and their outcomes, the person of tomorrow, his philosophy of science, the Chicago Studies, the related research, the critique and the concept of humanity.', href: '#/ch/10' },
+      { type: 'content', text: 'Chapter 10 practice: 68 flashcards, a 38-question quiz, 26 high-yield points, 10 look-alikes, 4 diagrams (the barriers to psychological health, Table 10.1 as conditions, process and outcomes, the seven stages of therapeutic change and Figure 10.1), 10 Explain it questions and 3 original cases.', href: '#/ch/10/cards' },
+      { type: 'feature', text: 'Mini-trainers: How is the experience handled?, Which barrier to psychological health?, Which therapist condition? and Which stage of therapeutic change?', href: '#/ch/10/drills' },
+      { type: 'feature', text: 'Rogers joins Head-to-head, the Theorist cards, Humanity compass, Theory scorecard, Influences and timeline, the Running case and the Whose concept? match game.', href: '#/versus' },
+      { type: 'correction', text: 'Humanity compass: theorists who share a position are now listed by name in five columns, one per position, so their names no longer print on top of each other.', href: '#/compass' },
+      { type: 'correction', text: 'Diagrams: arrow labels no longer overlap each other or hide behind a box. Chapter 1\u2019s \u201cTheory and its relatives\u201d was laid out again so that \u201cdeductive\u201d, \u201cinductive\u201d and \u201ccan become\u201d can be read, and labels on short arrows now sit beside the arrow.', href: '#/ch/1/diagrams' }
+    ]
+  },
+  {
     version: '1.9.0',
     date: '2026-12-18',
     title: 'Chapter 9: Maslow',
