@@ -4,6 +4,17 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.8.0',
+    date: '2026-12-18',
+    title: 'Chapter 8: Fromm',
+    items: [
+      { type: 'content', text: 'Chapter 8 reader: Fromm\u2019s humanistic psychoanalysis in 19 section summaries, from his life, the human dilemma and the five human needs to the burden of freedom, the mechanisms of escape and positive freedom, the character orientations, the three personality disorders, then psychotherapy, the Mexican village study and the psychohistory of Hitler, the research, the critique and concept of humanity.', href: '#/ch/8' },
+      { type: 'content', text: 'Chapter 8 practice: 70 flashcards, a 38-question quiz, 25 high-yield points, 10 look-alikes, 4 diagrams (Table 8.1, Figure 8.1, the two paths from freedom and the five orientations), 10 Explain it questions and 3 original cases.', href: '#/ch/8/cards' },
+      { type: 'feature', text: 'Mini-trainers: Which human need?, Which escape from freedom?, Which character orientation? and Which pathology, or its healthy counterpart?', href: '#/ch/8/drills' },
+      { type: 'feature', text: 'Fromm joins Head-to-head, the Theorist cards, Humanity compass, Theory scorecard, Influences and timeline, the Running case and the Whose concept? match game.', href: '#/versus' }
+    ]
+  },
+  {
     version: '1.7.0',
     date: '2026-12-18',
     title: 'Chapter 7: Erikson',

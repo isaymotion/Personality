@@ -15,7 +15,7 @@ window.BOOK = {
     { n: 5, part: 'II', title: 'Klein: Object Relations Theory', short: 'Klein', theorist: 'Klein', status: 'ready' },
     { n: 6, part: 'II', title: 'Horney: Psychoanalytic Social Theory', short: 'Horney', theorist: 'Horney', status: 'ready' },
     { n: 7, part: 'II', title: 'Erikson: Post-Freudian Theory', short: 'Erikson', theorist: 'Erikson', status: 'ready' },
-    { n: 8, part: 'II', title: 'Fromm: Humanistic Psychoanalysis', short: 'Fromm', theorist: 'Fromm', status: 'soon' },
+    { n: 8, part: 'II', title: 'Fromm: Humanistic Psychoanalysis', short: 'Fromm', theorist: 'Fromm', status: 'ready' },
     { n: 9, part: 'III', title: 'Maslow: Holistic-Dynamic Theory', short: 'Maslow', theorist: 'Maslow', status: 'soon' },
     { n: 10, part: 'III', title: 'Rogers: Person-Centered Theory', short: 'Rogers', theorist: 'Rogers', status: 'soon' },
     { n: 11, part: 'III', title: 'May: Existential Psychology', short: 'May', theorist: 'May', status: 'soon' },
