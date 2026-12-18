@@ -4,6 +4,18 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.9.0',
+    date: '2026-12-18',
+    title: 'Chapter 9: Maslow',
+    items: [
+      { type: 'content', text: 'Chapter 9 reader: Maslow\u2019s holistic-dynamic theory in 19 section summaries, from his life and his view of motivation to the hierarchy of five conative needs, the aesthetic, cognitive and neurotic needs, expressive and coping behavior, instinctoid needs, his search for self-actualizing people, the B-values and metamotivation, the 15 characteristics of self-actualizers, his philosophy of science, the measures of self-actualization, the Jonah complex and psychotherapy, then the research, the critique and concept of humanity.', href: '#/ch/9' },
+      { type: 'content', text: 'Chapter 9 practice: 67 flashcards, a 38-question quiz, 25 high-yield points, 10 look-alikes, 4 diagrams (Figure 9.1 as the book\u2019s ladder, the four kinds of needs, Figure 9.2 and ordinary need motivation beside metamotivation), 10 Explain it questions and 3 original cases.', href: '#/ch/9/cards' },
+      { type: 'feature', text: 'Mini-trainers: Which conative need?, Which kind of need?, Expressive, coping, or caused but unmotivated? and Which characteristic of self-actualizers?', href: '#/ch/9/drills' },
+      { type: 'feature', text: 'Maslow joins Head-to-head, the Theorist cards, Humanity compass, Theory scorecard, Influences and timeline, the Running case and the Whose concept? match game.', href: '#/versus' },
+      { type: 'update', text: 'Chapters 1 and 2: a few definitions and lists that followed the book\u2019s wording too closely were reworded (the definitions of personality, theory and science, the six criteria, two perspective items, and four Freud items). The meaning is unchanged.' }
+    ]
+  },
+  {
     version: '1.8.0',
     date: '2026-12-18',
     title: 'Chapter 8: Fromm',
