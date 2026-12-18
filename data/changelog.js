@@ -4,6 +4,17 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.14.0',
+    date: '2026-12-19',
+    title: 'Chapter 14: Eysenck',
+    items: [
+      { type: 'content', text: 'Chapter 14 reader: Eysenck\u2019s biologically based factor theory in 18 section summaries, from the evidence for a biological basis of personality and his life to the four criteria for a factor, the four-level hierarchy of behavior, the three superfactors (extraversion, neuroticism and psychoticism), his inventories, the model from DNA to social behavior and personality as a predictor of behavior and disease, then the research on arousal, behavioral genetics and neuroticism, the critique and the concept of humanity.', href: '#/ch/14' },
+      { type: 'content', text: 'Chapter 14 practice: 64 flashcards, a 38-question quiz, 25 high-yield points, 10 look-alikes, 4 diagrams (Figure 14.1 on the hierarchy of behavior, Figure 14.2 on the traits under P, E and N, Figure 14.4 on Persons A to E, and Figure 14.6 on the five steps from DNA to social behavior), 10 Explain it questions and 3 original cases.', href: '#/ch/14/cards' },
+      { type: 'feature', text: 'Mini-trainers: Which level of the hierarchy?, Which pole of E, N or P?, Which criterion for a factor? and Name the concept.', href: '#/ch/14/drills' },
+      { type: 'feature', text: 'Eysenck joins Head-to-head, the Theorist cards, Humanity compass, Theory scorecard, Influences and timeline, the Running case and the Whose concept? match game.', href: '#/versus' }
+    ]
+  },
+  {
     version: '1.13.0',
     date: '2026-12-18',
     title: 'Chapter 13: McCrae and Costa',
