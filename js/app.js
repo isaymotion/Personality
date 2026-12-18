@@ -1116,7 +1116,7 @@
   CH_VIEW.theorist = function (n, d) { return theoristCard(n); };
   function theoristCard(n) {
     var d = CH[n], T = d && d.theorist; if (!T) return '<div class="empty"><p>No theorist card for this chapter.</p></div>';
-    return '<div class="card"><h2>' + esc(T.name) + '</h2><p class="muted">' + esc((T.born || '') + (T.died ? '\u2013' + T.died : '') + (T.place ? ' \u00b7 ' + T.place : '')) + '</p>' +
+    return '<div class="card"><h2>' + esc(T.name) + '</h2><p class="muted">' + esc((T.born ? (T.died ? T.born + '\u2013' + T.died : 'Born ' + T.born) : '') + (T.place ? ' \u00b7 ' + T.place : '')) + '</p>' +
       (T.school ? '<p><strong>School:</strong> ' + esc(T.school) + '</p>' : '') +
       (T.timeline ? '<ol class="timeline">' + T.timeline.map(function (x) { return '<li><span class="timeline__y">' + esc(x.y) + '</span><span>' + richText(x.t) + '</span></li>'; }).join('') + '</ol>' : '') +
       (T.influences ? '<h3>Influences</h3><ul>' + T.influences.map(function (x) { return '<li>' + richText(x) + '</li>'; }).join('') + '</ul>' : '') + '</div>' + EXT.theorist(n, d);

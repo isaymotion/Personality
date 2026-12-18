@@ -4,6 +4,18 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.13.0',
+    date: '2026-12-18',
+    title: 'Chapter 13: McCrae and Costa',
+    items: [
+      { type: 'content', text: 'Chapter 13 reader: McCrae and Costa\u2019s Five-Factor Trait Theory in 17 section summaries, from trait and factor theories, Cattell\u2019s pioneering work and the basics of factor analysis to the two biographies, the search for the Big Five, the five factors, the step from taxonomy to theory, the core and peripheral components of the personality system and the postulates for basic tendencies and characteristic adaptations, then the research on consistency, change and digital footprints, the critique and the concept of humanity.', href: '#/ch/13' },
+      { type: 'content', text: 'Chapter 13 practice: 65 flashcards, a 38-question quiz, 25 high-yield points, 10 look-alikes, 4 diagrams (from factor analysis to taxonomy to theory, Table 13.1 on high and low scores, Figure 13.3 on the personality system, and the postulates), 10 Explain it questions and 3 original cases.', href: '#/ch/13/cards' },
+      { type: 'feature', text: 'Mini-trainers: Which of the five factors?, Which component of the personality system?, Which postulate? and Factor analysis and Cattell\u2019s data.', href: '#/ch/13/drills' },
+      { type: 'feature', text: 'McCrae and Costa join Head-to-head, the Theorist cards, Humanity compass, Theory scorecard, Influences and timeline, the Running case and the Whose concept? match game.', href: '#/versus' },
+      { type: 'update', text: 'Humanity compass and summary sheet: where the book does not place a theory on a dimension (three of the six for the Five-Factor Theory), no dot is shown and the reason is given. Theorist cards and the lifespan chart now show \u201cBorn\u201d for living theorists.', href: '#/compass' }
+    ]
+  },
+  {
     version: '1.12.0',
     date: '2026-12-18',
     title: 'Chapter 12: Allport',
