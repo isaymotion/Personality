@@ -10,6 +10,8 @@ const PREV=[];for(let i=1;i<N;i++)PREV.push(i);
 for (const f of PREV.map(i=>'ch'+String(i).padStart(2,'0')).concat([NN,'glossary'])) require(D+f+'.js');
 const C=window.CH[N], G=window.GLOSSARY;
 const errs=[], warn=[];
+const ONLY=process.env.OVERLAP_ONLY==='1';   // OVERLAP_ONLY=1: skip the structure checks (Ch1 has no theorist/match and one drill without items) and report copied runs only
+if(!ONLY){
 const E=m=>errs.push(m);
 const uniq=(arr,name)=>{const s=new Set();for(const x of arr){if(s.has(x))E('dup id '+name+': '+x);s.add(x);}};
 // ids unique per array
@@ -63,6 +65,7 @@ for(const d of C.drills){ console.log('drill',d.id,d.items.length); if(d.items.l
 console.log('timeline',C.theorist.timeline.length,'influences',C.theorist.influences.length,'relations',C.relations.length);
 // em dash
 const raw=fs.readFileSync(D+NN+'.js','utf8'); if(/\\u2014|\u2014/.test(raw)) E('em dash present');
+}
 // 13-word overlap
 const words=s=>s.toLowerCase().replace(/\\u[0-9a-f]{4}/g,' ').replace(/[\u2018\u2019']/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/);
 const book=words(fs.readFileSync(TXT,'utf8').replace(/\u00ad/g,'').replace(/-\n/g,''));
