@@ -19,7 +19,7 @@ window.BOOK = {
     { n: 9, part: 'III', title: 'Maslow: Holistic-Dynamic Theory', short: 'Maslow', theorist: 'Maslow', status: 'ready' },
     { n: 10, part: 'III', title: 'Rogers: Person-Centered Theory', short: 'Rogers', theorist: 'Rogers', status: 'ready' },
     { n: 11, part: 'III', title: 'May: Existential Psychology', short: 'May', theorist: 'May', status: 'ready' },
-    { n: 12, part: 'IV', title: 'Allport: Psychology of the Individual', short: 'Allport', theorist: 'Allport', status: 'soon' },
+    { n: 12, part: 'IV', title: 'Allport: Psychology of the Individual', short: 'Allport', theorist: 'Allport', status: 'ready' },
     { n: 13, part: 'IV', title: 'McCrae and Costa\u2019s Five-Factor Trait Theory', short: 'McCrae & Costa', theorist: 'McCrae & Costa', status: 'soon' },
     { n: 14, part: 'V', title: 'Eysenck\u2019s Biologically Based Factor Theory', short: 'Eysenck', theorist: 'Eysenck', status: 'soon' },
     { n: 15, part: 'V', title: 'Buss: Evolutionary Theory of Personality', short: 'Buss', theorist: 'Buss', status: 'soon' },

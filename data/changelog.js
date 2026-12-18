@@ -4,6 +4,17 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.12.0',
+    date: '2026-12-18',
+    title: 'Chapter 12: Allport',
+    items: [
+      { type: 'content', text: 'Chapter 12 reader: Allport\u2019s psychology of the individual in 19 section summaries, from his life and the visit to Freud to his definition of personality, conscious motivation, the six criteria of the mature personality, personal dispositions and their cardinal, central and secondary levels, motivational and stylistic dispositions, the proprium, reactive and proactive theories, functional autonomy and its two levels, the processes that are not functionally autonomous, morphogenic science, the Marion Taylor diaries and Letters from Jenny, then the research on the contact hypothesis and on intrinsic and extrinsic religious orientation, the critique and the concept of humanity.', href: '#/ch/12' },
+      { type: 'content', text: 'Chapter 12 practice: 67 flashcards, a 38-question quiz, 25 high-yield points, 10 look-alikes, 4 diagrams (the three levels of personal dispositions, the proprium and the periphery, functional autonomy and its two levels, and Table 12.1 on Jenny\u2019s central dispositions), 10 Explain it questions and 3 original cases.', href: '#/ch/12/cards' },
+      { type: 'feature', text: 'Mini-trainers: Which level, or a common trait?, Functionally autonomous? Which level?, Which criterion of maturity? and Which of Allport\u2019s concepts?', href: '#/ch/12/drills' },
+      { type: 'feature', text: 'Allport joins Head-to-head, the Theorist cards, Humanity compass, Theory scorecard, Influences and timeline, the Running case and the Whose concept? match game.', href: '#/versus' }
+    ]
+  },
+  {
     version: '1.11.0',
     date: '2026-12-18',
     title: 'Chapter 11: May',
