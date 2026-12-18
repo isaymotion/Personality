@@ -4,6 +4,17 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.5.0',
+    date: '2026-12-18',
+    title: 'Chapter 5: Klein',
+    items: [
+      { type: 'content', text: 'Chapter 5 reader: Klein\u2019s object relations theory in 18 section summaries, from phantasies, objects and the two positions to the defenses and internalizations, then Mahler, Kohut, Bowlby and Ainsworth, the research, the critique and concept of humanity.', href: '#/ch/5' },
+      { type: 'content', text: 'Chapter 5 practice: 64 flashcards, a 36-question quiz, 25 high-yield points, 10 look-alikes, 4 diagrams, 10 Explain it questions and 3 original cases.', href: '#/ch/5/cards' },
+      { type: 'feature', text: 'Mini-trainers: Which defense?, Klein or Freud?, Which Mahler stage or substage? and Which separation stage or attachment style?', href: '#/ch/5/drills' },
+      { type: 'feature', text: 'Klein joins Head-to-head, Stages by age (her two positions), the Theorist cards, Humanity compass, Theory scorecard, Influences and timeline, the Running case and the Whose concept? match game.', href: '#/versus/2/5' }
+    ]
+  },
+  {
     version: '1.4.0',
     date: '2026-12-18',
     title: 'Chapter 4: Jung',
