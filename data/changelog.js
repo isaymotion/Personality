@@ -4,6 +4,18 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.11.0',
+    date: '2026-12-18',
+    title: 'Chapter 11: May',
+    items: [
+      { type: 'content', text: 'Chapter 11 reader: May\u2019s existential psychology in 19 section summaries, from his life and the roots and common elements of existentialism to being-in-the-world and its three modes (Umwelt, Mitwelt, Eigenwelt), nonbeing, normal and neurotic anxiety, ontological guilt, intentionality, care, love and will, the four forms of love, existential and essential freedom, destiny, the power of myth, psychopathology, psychotherapy and the case of Philip, then the terror management research, the critique and the concept of humanity.', href: '#/ch/11' },
+      { type: 'content', text: 'Chapter 11 practice: 66 flashcards, a 38-question quiz, 25 high-yield points, 10 look-alikes, 4 diagrams (Figure 11.1 as the three modes of being-in-the-world, normal and neurotic anxiety, care and the four forms of love, and freedom and destiny), 10 Explain it questions and 3 original cases.', href: '#/ch/11/cards' },
+      { type: 'feature', text: 'Mini-trainers: Which mode of being-in-the-world?, Normal or neurotic? Anxiety and guilt, Which form of love? and Which of May\u2019s concepts?', href: '#/ch/11/drills' },
+      { type: 'feature', text: 'May joins Head-to-head, the Theorist cards, Humanity compass, Theory scorecard, Influences and timeline, the Running case and the Whose concept? match game.', href: '#/versus' },
+      { type: 'update', text: 'Humanity compass: more dot colours, so May and the theorists still to come each get a colour of their own.', href: '#/compass' }
+    ]
+  },
+  {
     version: '1.10.0',
     date: '2026-12-18',
     title: 'Chapter 10: Rogers',

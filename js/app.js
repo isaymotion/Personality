@@ -1182,7 +1182,7 @@
   VIEWS.theorist = function (n) { return head('Theorist', '', ['#/theorists', 'Theorists']) + theoristCard(+n) + '</div>'; };
 
   /* ===== Humanity compass ===== */
-  var DOT_COLORS = ['#C0392B', '#2E86C1', '#27AE60', '#8E44AD', '#D68910', '#16A085', '#7F8C8D', '#E84393', '#1F618D'];
+  var DOT_COLORS = ['#C0392B', '#2E86C1', '#27AE60', '#8E44AD', '#D68910', '#16A085', '#7F8C8D', '#E84393', '#1F618D', '#A04000', '#5D6D7E', '#B7950B', '#6C3483', '#117A65', '#CB4335', '#2C3E50', '#AF7AC5', '#52BE80'];
   VIEWS.compass = function () {
     var mine = store.get('myCompass', {}) || {}, theorists = readyChapters().filter(function (c) { return CH[c.n].humanity; });
     var shown = store.get('compassShow', null);
