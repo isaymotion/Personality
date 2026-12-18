@@ -4,6 +4,17 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.6.0',
+    date: '2026-12-18',
+    title: 'Chapter 6: Horney',
+    items: [
+      { type: 'content', text: 'Chapter 6 reader: Horney\u2019s psychoanalytic social theory in 19 section summaries, from culture, basic hostility and basic anxiety to the 10 neurotic needs, the three neurotic trends, the idealized self-image and self-hatred, then feminine psychology, psychotherapy, the research, the critique and concept of humanity.', href: '#/ch/6' },
+      { type: 'content', text: 'Chapter 6 practice: 70 flashcards, a 40-question quiz, 25 high-yield points, 10 look-alikes, 4 diagrams, 10 Explain it questions and 3 original cases.', href: '#/ch/6/cards' },
+      { type: 'feature', text: 'Mini-trainers: Which neurotic trend?, Which neurotic need?, Which aspect of the idealized self-image? and Which expression of self-hatred?', href: '#/ch/6/drills' },
+      { type: 'feature', text: 'Horney joins Head-to-head, the Theorist cards, Humanity compass, Theory scorecard, Influences and timeline, the Running case and the Whose concept? match game.', href: '#/versus/2/6' }
+    ]
+  },
+  {
     version: '1.5.1',
     date: '2026-12-18',
     title: 'Chapter 5 wording',
