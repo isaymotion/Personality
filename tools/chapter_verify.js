@@ -68,6 +68,6 @@ const words=s=>s.toLowerCase().replace(/\\u[0-9a-f]{4}/g,' ').replace(/[\u2018\u
 const book=words(fs.readFileSync(TXT,'utf8').replace(/\u00ad/g,'').replace(/-\n/g,''));
 const RUN=13, bs=new Set(); for(let i=0;i+RUN<=book.length;i++) bs.add(book.slice(i,i+RUN).join(' '));
 const strs=[]; (function walk(o){ if(typeof o==='string') strs.push(o); else if(o&&typeof o==='object') for(const k in o) walk(o[k]); })(C);
-const hits=new Set(); for(const s of strs){ const w=words(s.replace(/\*\*|\[\[|\]\]/g,' ').replace(/\|[^\]]*\]\]/g,' ')); for(let i=0;i+RUN<=w.length;i++){const g=w.slice(i,i+RUN).join(' '); if(bs.has(g)) hits.add(g);} }
+const hits=new Set(); for(const s of strs){ const w=words(s.replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g,'$1').replace(/\*\*|\*|\[\[|\]\]/g,''));  /* a [[target|label]] link reads as its label; bold marks removed without a gap (fixed for Ch8: the old version hid runs that crossed a labelled link) */ for(let i=0;i+RUN<=w.length;i++){const g=w.slice(i,i+RUN).join(' '); if(bs.has(g)) hits.add(g);} }
 console.log('13-word overlaps:',hits.size); for(const h of hits) console.log('  >',h);
 console.log('WARN',warn); console.log('ERRORS',errs.length); errs.forEach(e=>console.log(' -',e));
