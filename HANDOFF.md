@@ -4,7 +4,7 @@
 - Study web app for Feist, Roberts & Feist, *Theories of Personality*, 10th ed., for incoming psychiatry residents (MMWGH). Built **one chapter per chat**.
 - Repo `isaymotion/personality` (lowercase), branch `main` = the published site. Live: https://isaymotion.github.io/personality/
 - Tools + this doc: branch `dev-tools` (not published). Project doc copy: `claude/handoff.md`.
-- Current version **1.4.0** (Chapters 1–4, study tools, comparison tools, jump to a section, bars that hide on scroll, section list beside the text).
+- Current version **1.5.0** (Chapters 1–5, study tools, comparison tools, jump to a section, bars that hide on scroll, section list beside the text).
 
 ## 2. Fixed rules
 - Load skills `isaymotion-study-app` + `isaymotion-app-design` before building; `study-app-chapter-add` for a new chapter.
@@ -46,14 +46,14 @@ caseLens:{original:true, a:'formulation of the running patient (Ramon, CH[1].cas
 humanity:{det:{v:-2..2, why}, opt, tel, unc, soc, uni},     // negative = left pole
 scorecard:{research:{r, why, implied?}, falsifiable, organizes, guides, consistent, parsimonious}  // implied:true when the book gives no rating word
 ```
-Counts — Ch1: 10 sections, 48 cards, 31 quiz, 18 HY, 9 look-alikes, 5 drills, 3 cases, 4 diagrams, 9 explain, 6 discuss. Ch2: 18 sections, 70 cards, 40 quiz, 26 HY, 10 look-alikes, 4 drills, 3 cases, 4 diagrams, 10 explain, 6 discuss, 20 match. Ch3: 17 sections, 60 cards, 36 quiz, 24 HY, 9 look-alikes, 4 drills, 3 cases, 4 diagrams, 10 explain, 6 discuss, 20 match, no `stages`. Ch4: 19 sections, 70 cards, 40 quiz, 26 HY, 10 look-alikes, 4 drills (12 items each), 3 cases, 4 diagrams, 10 explain, 6 discuss, 20 match, 41 terms, 16 relations, `stages` without from/to (order-only row).
+Counts — Ch1: 10 sections, 48 cards, 31 quiz, 18 HY, 9 look-alikes, 5 drills, 3 cases, 4 diagrams, 9 explain, 6 discuss. Ch2: 18 sections, 70 cards, 40 quiz, 26 HY, 10 look-alikes, 4 drills, 3 cases, 4 diagrams, 10 explain, 6 discuss, 20 match. Ch3: 17 sections, 60 cards, 36 quiz, 24 HY, 9 look-alikes, 4 drills, 3 cases, 4 diagrams, 10 explain, 6 discuss, 20 match, no `stages`. Ch4: 19 sections, 70 cards, 40 quiz, 26 HY, 10 look-alikes, 4 drills (12 items each), 3 cases, 4 diagrams, 10 explain, 6 discuss, 20 match, 41 terms, 16 relations, `stages` without from/to (order-only row). Ch5: 18 sections, 64 cards, 36 quiz, 25 HY, 10 look-alikes, 4 drills (12 items each), 3 cases, 4 diagrams, 10 explain, 6 discuss, 20 match, 43 terms, 14 relations, `stages` = Klein's two positions without from/to.
 
 ## 4. Per-chapter recipe
 1. `tools/extract_chapter.sh BOOK.pdf FIRST LAST /tmp/chN.txt` (PDF pages below; book page = PDF page − 21).
 2. Draft `data/chNN.js` (subagent prompt: give the schema above, counts, "content only from /tmp/chN.txt", the term-resolution check). Read the Critique and Concept of Humanity paragraphs yourself (`grep -n "Concept of Humanity" /tmp/chN.txt`) and confirm the six ratings and six placements; mark `implied: true` where there is no rating word.
 3. Fact-check with a Sonnet subagent against /tmp/chN.txt (report only), apply fixes.
 4. Register: `<script src="data/chNN.js">` after the previous chapter in `index.html`; add `'./data/chNN.js'` to `CORE` in `sw.js`; `status:'ready'` in `data/book.js`. Add `BOOK.LINKS[n]` only for chapters verified in the other apps (already filled for 1–10, 12, 13, 16).
-5. Changelog entry + version bump (next: **1.5.0** for Ch5), `make_offline_list.py`, `check_sw.py`, `check_design.py --browser`, `tools/qa_test.py` (add the new chapter's routes to ROUTES), `node tools/termcheck.js <app folder>` (edit its chapter list: links resolve, no `[[` outside sections, no duplicate diagram/case/drill/look-alike ids across chapters).
+5. Changelog entry + version bump (next: **1.6.0** for Ch6), `make_offline_list.py`, `check_sw.py`, `check_design.py --browser`, `tools/qa_test.py` (add the new chapter's routes to ROUTES), `node tools/termcheck.js <app folder> [N]` (checks the newest chapter by default: links resolve, no `[[` outside sections, no duplicate diagram/case/drill/look-alike ids across chapters).
 6. Commit + `git -c push.negotiate=true push origin main`. Update this doc (dev-tools and project doc).
 
 PDF page ranges: Ch4 Jung 128–169 · Ch5 Klein 170–199 · Ch6 Horney 200–226 · Ch7 Erikson 227–262 · Ch8 Fromm 263–291 · Ch9 Maslow 293–329 · Ch10 Rogers 330–365 · Ch11 May 366–397 · Ch12 Allport 399–428 · Ch13 McCrae & Costa 429–455 · Ch14 Eysenck 457–483 · Ch15 Buss 484–515 · Ch16 Skinner 517–554 · Ch17 Bandura 555–589 · Ch18 Rotter & Mischel 590–630 · Ch19 Kelly 631–660 · Glossary 661–675.
@@ -80,11 +80,11 @@ node -e "global.window={};require('./data/chNN.js')"                            
 | Comparison tools: head-to-head, stages by age, influences/timeline, running case; cross-app links; Tagalog menu names (1.2.0) | Done |
 | Jump to a section on Read: sticky drop-down under the chapter tools below 1280 px, sticky sidebar with scroll-spy above (1.2.1) | Done |
 | Chapter tools and Jump to a section hide on scroll down; section list beside the text on landscape screens with an Aa option (1.4.0) | Done |
-| Ch 1 Introduction, Ch 2 Freud, Ch 3 Adler, Ch 4 Jung | Done |
-| Ch 5–19 | Not started ("Coming soon") |
+| Ch 1 Introduction, Ch 2 Freud, Ch 3 Adler, Ch 4 Jung, Ch 5 Klein | Done |
+| Ch 6–19 | Not started ("Coming soon") |
 
 ## 7. Next step
-Chapter 5, Klein (PDF 170–199, book pp. 149–178) → 1.5.0. Use `data/ch04.js` as the pattern. Same flow as Ch4: read the Critique and Concept of Humanity paragraphs first and give the drafting subagent the verified scorecard `r` and humanity `v` values; Opus drafts, Sonnet fact-checks (report only), Claude decides relations types, stages, case lens and reviews the diagrams. Klein has positions and stages (paranoid-schizoid, depressive; the chapter also covers Mahler, Kohut, Bowlby, Ainsworth): include `stages` with numeric ages only where the chapter states them. Relations: Freud `ch:2`; check match cues against Freud, Adler and Jung. `BOOK.LINKS[5]` is already filled.
+Chapter 6, Horney (PDF 200–226, book pp. 179–205) → 1.6.0. Use `data/ch05.js` as the pattern and the Ch5 drafting and fact-check prompts as the model (they are the Ch4 prompts plus the lessons in section 8; the drafter's own checker from Ch5 covered ids across chapters, 13-word overlap with the text and diagram overlap, so ask for the same). Read the Critique and Concept of Humanity paragraphs first and give the drafter the verified scorecard `r` and humanity `v` values (scale: very high = ±2, high = ±1, moderate = 0). Horney has no age stages: omit `stages` as for Adler unless the chapter gives them. Relations: Freud `ch:2`; the Klein chapter says Horney analyzed Melitta and Klein analyzed Horney's two youngest daughters (Klein `ch:5` only if the Horney chapter itself says so). Check match cues against Freud, Adler, Jung and Klein. `BOOK.LINKS[6]` is already filled.
 
 Section-list rollout to the other book study apps: **done 2026-12-18**. Stahl 34.7.0, DSMVapp 60.7.0, KaplanStudy 90.9.0 (shared `.guide/.toc` code: Aa > Section list, `html[data-secnav="bar"]`, side list kept at 1100–1299 px landscape with the menu open, drop-down when upright or under 1100 px, `.toc-mobile` hides on scroll); sheatrainer 11.7.0, motivational 1.23.0 and cbt 1.4.0 (new side list + `Jump to a section` bar; Shea and MI use a 1100 px landscape threshold because their menu is docked at 1024 px). Same store key `secNav` and strings `secnav.*` everywhere. Left out by agreement: MMWGHmanual, PsychDrugs, StahlReviewer, MHact, DOHMentalHealth (short pages or separate code). The patch, spec and test scripts used are in `tools/rollout/` on dev-tools (`patch_toc.py`, `SPEC.md`, `qa_secnav.py`, `release.py`).
 
@@ -108,6 +108,11 @@ Open items for Dr. Navarro: review the Tagalog menu names in `data/strings.js` (
 - `relations` is for people the chapter actually connects to the theorist. Removed from the Ch4 draft: Adler (only compared), Dieterich (a source of evidence), G. Stanley Hall (host), Spielrein (no allowed type fits). Do not take first names from the reference list.
 - A theorist whose `stages` have no from/to shows as an order-only row under the shared age axis on Stages by age (Jung); its `note` must say the positions are not ages.
 - Presenter: a few long slides scroll at 1280×720 (Ch3: 4 slides, Ch4: 9); accepted, the slide scrolls.
+- Match game: every cue's `a` must be the chapter's theorist. In a chapter that covers several theorists (Ch5: Mahler, Kohut, Bowlby, Ainsworth) do not add their concepts as cues keyed to the chapter's theorist; the Ch5 draft had five and they were replaced.
+- Diagram arrows assert a sequence or cause. Where the book lists parallel items (Klein's four defenses, Ainsworth's styles) use a grid with no edges; where things alternate (Klein's positions) use `both: true`.
+- When the book says one criterion "fares somewhat better" than another but gives no rating word, both may show as the same implied `r`; say so in the `why`.
+- Check who the book credits: an example quoted from another author (Ogden's "He's dangerous") is not the theorist's own statement; the book's own adjective ("cannibalistic") is not the theorist's word.
+- `tools/patch_data.py <file> <json of [old,new] pairs>` patches a `\uXXXX`-escaped data file from plain UTF-8 strings and reports any pair that did not match exactly once.
 - New QA: `tools/qa_side.py` (side list vs drop-down at six screen sizes, Aa option, reload) and `tools/qa_hide.py` (bars hide on scroll); both take APP and need no arguments.
 
 ## 9. Files to re-attach
