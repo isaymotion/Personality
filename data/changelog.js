@@ -4,6 +4,17 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.7.0',
+    date: '2026-12-18',
+    title: 'Chapter 7: Erikson',
+    items: [
+      { type: 'content', text: 'Chapter 7 reader: Erikson\u2019s post-Freudian theory in 19 section summaries, from his life and his view of the ego, society and the epigenetic principle to each of the eight psychosocial stages with its psychosexual mode, crisis, basic strength and core pathology, then his anthropological studies and psychohistory, the research, the critique and concept of humanity.', href: '#/ch/7' },
+      { type: 'content', text: 'Chapter 7 practice: 70 flashcards, a 38-question quiz, 26 high-yield points, 10 look-alikes, 4 diagrams (Figures 7.1 and 7.2, Table 7.1 and the logic of a single stage), 10 Explain it questions and 3 original cases.', href: '#/ch/7/cards' },
+      { type: 'feature', text: 'Mini-trainers: Which psychosocial crisis?, Which basic strength?, Which stage\u2019s core pathology? and Which stage\u2019s psychosexual mode?', href: '#/ch/7/drills' },
+      { type: 'feature', text: 'Erikson joins Head-to-head, the Theorist cards, Humanity compass, Theory scorecard, Influences and timeline, the Running case and the Whose concept? match game, and his eight stages are on Stages by age beside Freud\u2019s.', href: '#/stages' }
+    ]
+  },
+  {
     version: '1.6.0',
     date: '2026-12-18',
     title: 'Chapter 6: Horney',
