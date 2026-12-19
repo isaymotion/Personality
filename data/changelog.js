@@ -4,6 +4,17 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.15.0',
+    date: '2026-12-19',
+    title: 'Chapter 15: Buss',
+    items: [
+      { type: 'content', text: 'Chapter 15 reader: Buss\u2019s evolutionary theory of personality in 19 section summaries, from artificial, natural and sexual selection and the three outcomes of evolution (adaptations, by-products and noise) to his life, the principles of evolutionary psychology, adaptive problems and their mechanisms, power and intimacy as evolved motives, the five dimensions as signals of the social landscape, the four sources of individual differences, the neo-Bussian ideas of MacDonald and Nettle and three common misunderstandings, then the research on traits and fitness, genetics and animal personality, the critique and the concept of humanity.', href: '#/ch/15' },
+      { type: 'content', text: 'Chapter 15 practice: 66 flashcards, a 38-question quiz, 25 high-yield points, 10 look-alikes, 4 diagrams (the three outcomes of evolution, problems and mechanisms, the four sources of individual differences, and Table 15.2 on Nettle\u2019s hypothesized costs and benefits of the Big Five), 10 Explain it questions and 3 original cases.', href: '#/ch/15/cards' },
+      { type: 'feature', text: 'Mini-trainers: Adaptation, by-product or noise?, Which source of individual differences?, Which of Buss\u2019s dimensions? and Name the concept.', href: '#/ch/15/drills' },
+      { type: 'feature', text: 'Buss joins Head-to-head, the Theorist cards, Humanity compass, Theory scorecard, Influences and timeline, the Running case and the Whose concept? match game.', href: '#/versus' }
+    ]
+  },
+  {
     version: '1.14.0',
     date: '2026-12-19',
     title: 'Chapter 14: Eysenck',
