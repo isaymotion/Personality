@@ -4,6 +4,17 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.16.0',
+    date: '2026-12-22',
+    title: 'Chapter 16: Skinner',
+    items: [
+      { type: 'content', text: 'Chapter 16 reader: Skinner\u2019s behavioral analysis in 19 section summaries, from the Dark Year and his life to Thorndike and Watson, scientific behaviorism, classical conditioning and Little Albert, shaping, reinforcement, punishment, conditioned and generalized reinforcers, schedules and extinction, the three forces that shape people, inner states, complex behavior, social control and self-control, the unhealthy personality and psychotherapy, then the research on conditioning and personality, the critique and the concept of humanity.', href: '#/ch/16' },
+      { type: 'content', text: 'Chapter 16 practice: 66 flashcards, a 38-question quiz, 25 high-yield points, 10 look-alikes, 4 diagrams (the four consequences in operant conditioning, the schedules of reinforcement, how Little Albert learned to fear the rat, and the three forces that shape behavior), 10 Explain it questions and 3 original cases.', href: '#/ch/16/cards' },
+      { type: 'feature', text: 'Mini-trainers: Which consequence?, Which schedule of reinforcement?, Technique of control or way of resisting it? and Name the concept.', href: '#/ch/16/drills' },
+      { type: 'feature', text: 'Skinner joins Head-to-head, the Theorist cards, Humanity compass, Theory scorecard, Influences and timeline, the Running case and the Whose concept? match game.', href: '#/versus' }
+    ]
+  },
+  {
     version: '1.15.0',
     date: '2026-12-19',
     title: 'Chapter 15: Buss',

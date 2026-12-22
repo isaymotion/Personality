@@ -23,7 +23,7 @@ window.BOOK = {
     { n: 13, part: 'IV', title: 'McCrae and Costa\u2019s Five-Factor Trait Theory', short: 'McCrae & Costa', theorist: 'McCrae & Costa', status: 'ready' },
     { n: 14, part: 'V', title: 'Eysenck\u2019s Biologically Based Factor Theory', short: 'Eysenck', theorist: 'Eysenck', status: 'ready' },
     { n: 15, part: 'V', title: 'Buss: Evolutionary Theory of Personality', short: 'Buss', theorist: 'Buss', status: 'ready' },
-    { n: 16, part: 'VI', title: 'Skinner: Behavioral Analysis', short: 'Skinner', theorist: 'Skinner', status: 'soon' },
+    { n: 16, part: 'VI', title: 'Skinner: Behavioral Analysis', short: 'Skinner', theorist: 'Skinner', status: 'ready' },
     { n: 17, part: 'VI', title: 'Bandura: Social Cognitive Theory', short: 'Bandura', theorist: 'Bandura', status: 'soon' },
     { n: 18, part: 'VI', title: 'Rotter and Mischel: Cognitive Social Learning Theory', short: 'Rotter & Mischel', theorist: 'Rotter & Mischel', status: 'soon' },
     { n: 19, part: 'VI', title: 'Kelly: Psychology of Personal Constructs', short: 'Kelly', theorist: 'Kelly', status: 'soon' }
