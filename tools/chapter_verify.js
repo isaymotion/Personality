@@ -60,6 +60,7 @@ let prev=0; for(const t of C.theorist.timeline){ const m=/^(\d{4})/.exec(t.y); i
 // count ranges are the Ch5 targets: adjust per chapter
 const R={sections:[16,19],cards:[60,70],quiz:[36,40],hy:[24,26],lookalikes:[9,10],drills:[4,4],cases:[3,3],diagrams:[4,4],explain:[10,10],discuss:[6,6],match:[20,20],objectives:[10,10]};
 if(N===18){R.sections=[22,22];R.cards=[70,76];R.quiz=[42,42];}   // two theories in one chapter
+if(N===19){R.sections=[21,21];R.cards=[64,72];}
 for(const k in R){ const n=C[k].length; console.log(k,n); if(n<R[k][0]||n>R[k][1]) E('count '+k+' '+n);}
 const nt=termKeys.length; console.log('terms',nt); if(nt<35||nt>(N===18?48:45)) E('terms count '+nt);
 for(const d of C.drills){ console.log('drill',d.id,d.items.length); if(d.items.length<10||d.items.length>12) E('drill items '+d.id);}
