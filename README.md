@@ -18,7 +18,7 @@ Chapter-by-chapter study companion for Feist, Feist & Roberts' Theories of Perso
 - **Case lens**: practice vignettes with a notes box and reveal-by-lens model answers. All cases are original practice material, labeled as such.
 - **Theorist** card (from Chapter 2): biography timeline and influences.
 - **Explain it**: open questions to answer aloud, with a model answer, a checklist of points and self-rating.
-- Under each section in Read: **Bookmark**, **Add note** and **Listen**. At the top of Read: **Listen**, **Present** (full-screen slides with discussion prompts, `#/present/N`) and **Summary sheet** (printable, `#/sheet/N`).
+- Under each section in Read: **Bookmark**, **Add note** and **Listen**. At the top of Read: **Listen**, **Present** (full-screen slides with discussion prompts, `#/present/N`) and **Summary sheet** (printable on 2 pages, `#/sheet/N`).
 - A missed quiz or exam question links back to its section (`#/ch/N/read/<section id>`).
 
 **Across chapters** (they draw on every chapter)
@@ -26,7 +26,7 @@ Chapter-by-chapter study companion for Feist, Feist & Roberts' Theories of Perso
 - **Compare**: **Theorists** roster by perspective (Table 1.1); **Humanity compass** (the six dimensions; set your own position, then overlay each theorist's position from the chapter's Concept of Humanity section); **Theory scorecard** (each Critique section's rating on the six criteria); **Match game** (Which perspective?; Whose concept? from Chapter 2); **Look-alikes**.
 - **Exam mode** (`#/exam`): timed mixed exam, feedback only after submitting, breakdown by chapter, topic and section. **Progress** (`#/progress`): chapter progress, streak, weak areas, exam history. **Study plan** (`#/plan`): target date, finish-by date per chapter, new cards a day. **Notes and bookmarks** (`#/notes`).
 - **Head-to-head** (`#/versus`), **Stages by age** (`#/stages`), **Influences and timeline** (`#/lineage`) and the **Running case** (`#/case`) are filled by each theorist chapter's `profile`, `stages`, `relations` and `caseLens`.
-- **In your other apps**: `BOOK.LINKS` in `data/book.js` maps a chapter to related chapters in Kaplan Study and the DSM-5-TR app; shown at the end of Read.
+- **In your other apps**: `BOOK.LINKS` in `data/book.js` maps a chapter to related chapters in Kaplan Study, the DSM-5-TR app, MI Trainer and CBT Trainer; shown at the end of Read.
 - **Glossary**: the book's full glossary (460 terms), with a filter and A to Z.
 - Standard isaymotion shell: search (`/`), back/forward (`Alt+Left/Right`), Display sheet (text size, theme, colour), What's new, backup export/import/undo, offline copy, installable.
 

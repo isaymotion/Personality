@@ -508,20 +508,26 @@ window.PTT_TOOLS = function (A) {
   };
 
   /* ===== One-page summary (print or save as PDF) ===== */
+  var SHEET_MAX = 12500;   /* characters that fit on 2 printed pages (tools/qa_sheets.py on dev-tools checks this) */
   VIEWS.sheet = function (n) {
     n = +n; var c = A.chMeta(n), d = CH[n]; if (!c || !d) return A.missingView();
     function place(h, v) { return v == null ? 'not placed by the book' : v === 0 ? 'middle' : (Math.abs(v) === 2 ? 'strongly ' : 'leaning ') + (v < 0 ? h.left : h.right).toLowerCase(); }
     var hum = d.humanity ? BOOK.HUMANITY.map(function (h) { var v = d.humanity[h.id]; if (!v) return ''; return '<li><strong>' + esc(h.left) + ' / ' + esc(h.right) + ':</strong> ' + esc(v.split ? v.split.map(function (x) { return x.name + ' ' + place(h, x.v); }).join('; ') : place(h, v.v)) + '</li>'; }).join('') : '';
     var sc = d.scorecard ? BOOK.CRITERIA.map(function (k) { var v = d.scorecard[k.id]; return v ? '<li><strong>' + esc(k.name || k.label || k.id) + ':</strong> ' + esc(v.r) + '</li>' : ''; }).join('') : '';
+    /* A long chapter prints without "Theory at a glance" (it restates the high-yield list), so the sheet stays on 2 pages without smaller type. */
+    var size = 0; d.hy.forEach(function (h) { size += h.t.length + h.d.length; }); (d.lookalikes || []).forEach(function (l) { size += l.title.length + l.tell.length; });
+    ASPECTS.forEach(function (x) { size += ((d.profile || {})[x[0]] || '').length; });
+    var trim = !!d.profile && size > SHEET_MAX;
     return '<div class="wrap page sheet"><p class="crumb no-print"><a href="#/ch/' + n + '">' + icon('back', 'crumb__ico') + 'Chapter ' + n + '</a></p>' +
       '<p class="no-print"><button type="button" class="btn btn--solid" data-print>' + icon('sheet', 'chipbtn__ico') + 'Print or save as PDF</button>' + (TTS ? ' <button type="button" class="btn" data-listen-hy="' + n + '">' + icon('speak', 'chipbtn__ico') + 'Listen to high-yield</button>' : '') + '</p>' +
+      (trim ? '<p class="no-print muted small">To stay on 2 pages, the printed copy of this chapter leaves out \u201cTheory at a glance\u201d.</p>' : '') +
       '<header class="sheet__head"><p class="eyebrow">' + esc(BOOK.title) + ', ' + esc(BOOK.edition) + ' \u00b7 pp. ' + esc(d.pages) + '</p><h1>Chapter ' + n + ': ' + esc(c.title) + '</h1>' + (d.theorist ? '<p>' + esc(d.theorist.name + ' (' + A.livesText(d.theorist) + ')' + (d.theorist.school ? ' \u00b7 ' + d.theorist.school : '')) + '</p>' : '') + '</header>' +
       '<div class="sheet__cols"><section><h2>High-yield</h2><ol class="sheet__hy">' + d.hy.map(function (h) { return '<li><strong>' + esc(dot(h.t)) + '</strong> ' + plainRich(h.d) + '</li>'; }).join('') + '</ol></section>' +
       ((d.lookalikes || []).length ? '<section><h2>Tell them apart</h2><ul class="sheet__alike">' + d.lookalikes.map(function (l) { return '<li><strong>' + esc(l.title) + ':</strong> ' + plainRich(l.tell) + '</li>'; }).join('') + '</ul></section>' : '') +
-      (d.profile ? '<section><h2>Theory at a glance</h2><ul>' + ASPECTS.map(function (x) { return d.profile[x[0]] ? '<li><strong>' + x[1] + ':</strong> ' + plainRich(d.profile[x[0]]) + '</li>' : ''; }).join('') + '</ul></section>' : '') +
-      (hum ? '<section><h2>Concept of humanity</h2><ul>' + hum + '</ul></section>' : '') +
-      (sc ? '<section><h2>Critique (six criteria)</h2><ul>' + sc + '</ul></section>' : '') + '</div>' +
-      '<p class="sheet__foot">' + esc(A.attribution) + ' Study aid based on ' + esc(BOOK.title) + ', ' + esc(BOOK.edition) + '; not a substitute for the book.</p></div>';
+      (d.profile ? '<section' + (trim ? ' class="no-print"' : '') + '><h2>Theory at a glance</h2><ul>' + ASPECTS.map(function (x) { return d.profile[x[0]] ? '<li><strong>' + x[1] + ':</strong> ' + plainRich(d.profile[x[0]]) + '</li>' : ''; }).join('') + '</ul></section>' : '') +
+      (hum ? '<section><h2>Concept of humanity</h2><ul class="sheet__mini">' + hum + '</ul></section>' : '') +
+      (sc ? '<section><h2>Critique (six criteria)</h2><ul class="sheet__mini">' + sc + '</ul></section>' : '') + '</div>' +
+      '<p class="sheet__foot">' + (trim ? '<span class="print-only">Theory at a glance: see Head-to-head in the app. </span>' : '') + esc(A.attribution) + ' Study aid based on ' + esc(BOOK.title) + ', ' + esc(BOOK.edition) + '; not a substitute for the book.</p></div>';
   };
   function plainRich(s) { return esc(plain(s)); }
 
@@ -713,7 +719,7 @@ window.PTT_TOOLS = function (A) {
     var L = (BOOK.LINKS || {})[n]; if (!L || !L.length) return '';
     return '<div class="callout seealso no-print"><p class="callout__title">In your other apps</p><ul>' + L.map(function (x) {
       return '<li><a href="' + esc(x.href) + '" target="_blank" rel="noopener">' + esc(x.t) + icon('external', 'seealso__ico') + '</a> <span class="muted small">' + esc(x.app) + ', opens in a new tab</span></li>';
-    }).join('') + '</ul><p class="muted small">Kaplan &amp; Sadock\u2019s Synopsis is a different book; where it and Feist differ, each app follows its own source.</p></div>';
+    }).join('') + '</ul><p class="muted small">Each app follows its own source book, which may differ from Feist.</p></div>';
   };
 
   /* ----- search entries for the tools ----- */

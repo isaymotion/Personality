@@ -4,6 +4,17 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.20.0',
+    date: '2026-12-22',
+    title: 'Two-page summary sheets and more links to your other apps',
+    items: [
+      { type: 'update', text: 'Every theorist chapter\u2019s summary sheet now prints on 2 pages at standard margins (Chapter 1 on 1 page), with the same type size as before. Chapters 11 to 15 leave \u201cTheory at a glance\u201d out of the printed copy; it is still on screen and in Head-to-head.', href: '#/sheet/11' },
+      { type: 'correction', text: 'Printed pages no longer have a blue line across the top and bottom, and a heading is no longer left alone at the foot of a column.' },
+      { type: 'feature', text: 'In your other apps: Chapters 11, 14, 15, 17, 18 and 19 now link to related chapters in Kaplan Study, MI Trainer and CBT Trainer, so every chapter has at least one link.', href: '#/ch/19' },
+      { type: 'update', text: 'McCrae and Costa each have their own lifespan bar in Influences and timeline, and their own birth year on the theorist card.', href: '#/lineage' }
+    ]
+  },
+  {
     version: '1.19.0',
     date: '2026-12-22',
     title: 'Chapter 19: Kelly, the last chapter',

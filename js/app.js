@@ -1113,7 +1113,7 @@
   document.addEventListener('click', function (e) { var g = e.target.closest && e.target.closest('.dgm__node'); if (g) showNode(g); });
   document.addEventListener('keydown', function (e) { var g = e.target.closest && e.target.closest('.dgm__node'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); showNode(g); } });
 
-  /* "1904–1990", "Born 1925", or one entry per person when a chapter covers two (theorist.people, Ch. 18) */
+  /* "1904–1990", "Born 1925", or one entry per person when a chapter covers two (theorist.people, Ch. 13 and 18) */
   function livesText(T) {
     if (T.people) return T.people.map(function (p) { return p.name + (p.died ? ' ' + p.born + '\u2013' + p.died : ', born ' + p.born); }).join('; ');
     return T.born ? (T.died ? T.born + '\u2013' + T.died : 'Born ' + T.born) : '';

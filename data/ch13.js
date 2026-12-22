@@ -588,6 +588,7 @@ window.CH[13] = {
   theorist: {
     name: 'Robert McCrae and Paul Costa',
     born: '1942 (Costa) and 1949 (McCrae)',
+    people: [{ name: 'McCrae', born: 1949 }, { name: 'Costa', born: 1942 }],
     place: 'Franklin, New Hampshire (Costa); Maryville, Missouri (McCrae)',
     school: 'Five-Factor Theory; trait and factor theories (dispositional theories)',
     timeline: [

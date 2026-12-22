@@ -88,14 +88,22 @@ window.BOOK = {
    Key = chapter number here. app = display name, href = full URL, t = what is there. Checked against those repos in December 2026. */
 (function () {
   var K = 'https://isaymotion.github.io/KaplanStudy/#/c/', D = 'https://isaymotion.github.io/DSMVapp/#/c/';
-  function k(id, t) { return { app: 'Kaplan Study', href: K + id + '/guide', t: t }; }
+  function k(id, t) { return { app: 'Kaplan Study', href: K + id + (id.indexOf('/') < 0 ? '/guide' : ''), t: t }; }
+  function a(app, path, t) { return { app: app, href: 'https://isaymotion.github.io/' + path, t: t }; }
   var others = k('ch34-9', 'Kaplan 34.4d: other psychodynamic schools'), learn = k('ch34-1', 'Kaplan 34.1a: Piaget, attachment and learning theory');
   window.BOOK.LINKS = {
     1: [k('ch19', 'Kaplan 19: personality disorders'), { app: 'DSM-5-TR Study Companion', href: D + 'ch18/guide', t: 'DSM-5-TR: personality disorders' }],
     2: [k('ch34-6', 'Kaplan 34.4a: Freud, from dreams to the psychosexual stages'), k('ch34-7', 'Kaplan 34.4b: Freud, ego psychology, defenses and transference'), k('ch23-1', 'Kaplan 23.1: psychoanalysis and psychoanalytic psychotherapy')],
     3: [others], 4: [others], 5: [others, learn], 6: [others],
     7: [k('ch34-8', 'Kaplan 34.4c: Erik Erikson and the life cycle')],
-    8: [others], 9: [others], 10: [others], 12: [others], 13: [others],
-    16: [learn, others]
+    8: [others], 9: [others], 10: [others],
+    11: [k('ch34-9', 'Kaplan 34.4d: other psychodynamic schools, with the existential thinkers Frankl and Sartre')],
+    12: [others], 13: [others],
+    14: [k('ch23-8', 'Kaplan 23.8: behavior therapy, with Eysenck in its history'), k('ch19/guide/s19-temperament', 'Kaplan 19: temperament, Cloninger\u2019s four dimensions')],
+    15: [k('ch34-4', 'Kaplan 34.3a: sociobiology, twins reared apart and ethology')],
+    16: [learn, others],
+    17: [k('ch23-8/guide/s238-model', 'Kaplan 23.8: participant modeling'), a('MI Trainer', 'motivational/#/c/2/guide', 'MI Chapter 2: FRAMES, including support for self-efficacy')],
+    18: [learn, k('ch10', 'Kaplan 10: trauma- and stressor-related disorders, where an external locus of control is a vulnerability factor')],
+    19: [k('ch23-7', 'Kaplan 23.7: cognitive therapy'), a('CBT Trainer', 'cbt/#/chapter/1', 'CBT Chapter 1: the cognitive model, how people interpret events')]
   };
 })();
