@@ -1113,10 +1113,15 @@
   document.addEventListener('click', function (e) { var g = e.target.closest && e.target.closest('.dgm__node'); if (g) showNode(g); });
   document.addEventListener('keydown', function (e) { var g = e.target.closest && e.target.closest('.dgm__node'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); showNode(g); } });
 
+  /* "1904–1990", "Born 1925", or one entry per person when a chapter covers two (theorist.people, Ch. 18) */
+  function livesText(T) {
+    if (T.people) return T.people.map(function (p) { return p.name + (p.died ? ' ' + p.born + '\u2013' + p.died : ', born ' + p.born); }).join('; ');
+    return T.born ? (T.died ? T.born + '\u2013' + T.died : 'Born ' + T.born) : '';
+  }
   CH_VIEW.theorist = function (n, d) { return theoristCard(n); };
   function theoristCard(n) {
     var d = CH[n], T = d && d.theorist; if (!T) return '<div class="empty"><p>No theorist card for this chapter.</p></div>';
-    return '<div class="card"><h2>' + esc(T.name) + '</h2><p class="muted">' + esc((T.born ? (T.died ? T.born + '\u2013' + T.died : 'Born ' + T.born) : '') + (T.place ? ' \u00b7 ' + T.place : '')) + '</p>' +
+    return '<div class="card"><h2>' + esc(T.name) + '</h2><p class="muted">' + esc(livesText(T) + (T.place ? ' \u00b7 ' + T.place : '')) + '</p>' +
       (T.school ? '<p><strong>School:</strong> ' + esc(T.school) + '</p>' : '') +
       (T.timeline ? '<ol class="timeline">' + T.timeline.map(function (x) { return '<li><span class="timeline__y">' + esc(x.y) + '</span><span>' + richText(x.t) + '</span></li>'; }).join('') + '</ol>' : '') +
       (T.influences ? '<h3>Influences</h3><ul>' + T.influences.map(function (x) { return '<li>' + richText(x) + '</li>'; }).join('') + '</ul>' : '') + '</div>' + EXT.theorist(n, d);
@@ -1196,8 +1201,11 @@
         /* five columns, one per position: every theorist at a position is listed by name, so names never overlap */
         var cols = [-2, -1, 0, 1, 2].map(function (pos) {
           var who = theorists.map(function (c, i) {
-            var h = CH[c.n].humanity[dm.id]; if (!h || shown.indexOf(c.n) < 0 || h.v !== pos) return '';
-            return '<span class="cwho" role="listitem" title="' + esc(c.short + ': ' + (h.why || '')) + '"><span class="dot" style="background:' + DOT_COLORS[i % DOT_COLORS.length] + '"></span>' + esc(c.short) + '</span>';
+            var h = CH[c.n].humanity[dm.id]; if (!h || shown.indexOf(c.n) < 0) return '';
+            /* split: the book places the chapter's two theorists differently on this dimension */
+            return (h.split || [{ name: c.short, v: h.v }]).filter(function (x) { return x.v === pos; }).map(function (x) {
+              return '<span class="cwho" role="listitem" title="' + esc(x.name + ': ' + (h.why || '')) + '"><span class="dot" style="background:' + DOT_COLORS[i % DOT_COLORS.length] + '"></span>' + esc(x.name) + '</span>';
+            }).join('');
           }).join('');
           return '<div class="ccol' + (pos === v ? ' ccol--me' : '') + '" data-pos="' + pos + '" role="list" aria-label="' + esc(posLabel(dm, pos)) + '"><span class="ccol__tick" aria-hidden="true"></span>' + who + (pos === v ? '<span class="cwho cwho--me">You</span>' : '') + '</div>';
         }).join('');
@@ -1300,7 +1308,7 @@
       addMistake: addMistake, clearMistake: clearMistake, originalTag: originalTag, lookupTerm: lookupTerm, diagramBlock: diagramBlock, alikeBlock: alikeBlock,
       theoristCard: theoristCard, parts: parts, route: route, missingView: missingView, reduceMotion: reduceMotion, RATING: RATING,
       setNewPerDay: function (v) { NEW_PER_DAY = +v || 20; store.set('newPerDay', NEW_PER_DAY); }, newPerDay: function () { return NEW_PER_DAY; },
-      lang: function () { return lang; }, t: t, attribution: ATTRIBUTION
+      lang: function () { return lang; }, t: t, attribution: ATTRIBUTION, livesText: livesText
     });
   }
 

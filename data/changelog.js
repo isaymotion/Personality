@@ -4,6 +4,18 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.18.0',
+    date: '2026-12-22',
+    title: 'Chapter 18: Rotter and Mischel',
+    items: [
+      { type: 'content', text: 'Chapter 18 reader: two related theories in 22 section summaries. Rotter: his life, five basic hypotheses, the variables and formulas for predicting behavior, needs, internal and external control, interpersonal trust, maladaptive behavior and psychotherapy. Mischel: his life, the consistency paradox, person-situation interaction, the cognitive-affective personality system and its five units. Then the research, including the marshmallow studies, the critique and the concept of humanity.', href: '#/ch/18' },
+      { type: 'content', text: 'Chapter 18 practice: 71 flashcards, a 42-question quiz, 26 high-yield points, 10 look-alikes, 4 diagrams (the two prediction formulas, the 1965 choice study, Rotter\u2019s two therapy goals and Mischel\u2019s five units), 10 Explain it questions and 3 original cases.', href: '#/ch/18/cards' },
+      { type: 'feature', text: 'Mini-trainers: Rotter, Mischel or both?, Which variable?, Which need? and Which cognitive-affective unit?', href: '#/ch/18/drills' },
+      { type: 'feature', text: 'Rotter and Mischel join Head-to-head, the Theorist cards, Humanity compass, Theory scorecard, Influences and timeline, the Running case and the match game.', href: '#/compare' },
+      { type: 'update', text: 'When a chapter covers two theorists, each can have his own lifespan bar and his own place on the Humanity compass (Rotter and Mischel differ on uniqueness versus similarities).', href: '#/compass' }
+    ]
+  },
+  {
     version: '1.17.0',
     date: '2026-12-22',
     title: 'Chapter 17: Bandura',

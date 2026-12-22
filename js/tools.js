@@ -510,11 +510,12 @@ window.PTT_TOOLS = function (A) {
   /* ===== One-page summary (print or save as PDF) ===== */
   VIEWS.sheet = function (n) {
     n = +n; var c = A.chMeta(n), d = CH[n]; if (!c || !d) return A.missingView();
-    var hum = d.humanity ? BOOK.HUMANITY.map(function (h) { var v = d.humanity[h.id]; if (!v) return ''; return '<li><strong>' + esc(h.left) + ' / ' + esc(h.right) + ':</strong> ' + esc(v.v == null ? 'not placed by the book' : v.v === 0 ? 'middle' : (Math.abs(v.v) === 2 ? 'strongly ' : 'leaning ') + (v.v < 0 ? h.left : h.right).toLowerCase()) + '</li>'; }).join('') : '';
+    function place(h, v) { return v == null ? 'not placed by the book' : v === 0 ? 'middle' : (Math.abs(v) === 2 ? 'strongly ' : 'leaning ') + (v < 0 ? h.left : h.right).toLowerCase(); }
+    var hum = d.humanity ? BOOK.HUMANITY.map(function (h) { var v = d.humanity[h.id]; if (!v) return ''; return '<li><strong>' + esc(h.left) + ' / ' + esc(h.right) + ':</strong> ' + esc(v.split ? v.split.map(function (x) { return x.name + ' ' + place(h, x.v); }).join('; ') : place(h, v.v)) + '</li>'; }).join('') : '';
     var sc = d.scorecard ? BOOK.CRITERIA.map(function (k) { var v = d.scorecard[k.id]; return v ? '<li><strong>' + esc(k.name || k.label || k.id) + ':</strong> ' + esc(v.r) + '</li>' : ''; }).join('') : '';
     return '<div class="wrap page sheet"><p class="crumb no-print"><a href="#/ch/' + n + '">' + icon('back', 'crumb__ico') + 'Chapter ' + n + '</a></p>' +
       '<p class="no-print"><button type="button" class="btn btn--solid" data-print>' + icon('sheet', 'chipbtn__ico') + 'Print or save as PDF</button>' + (TTS ? ' <button type="button" class="btn" data-listen-hy="' + n + '">' + icon('speak', 'chipbtn__ico') + 'Listen to high-yield</button>' : '') + '</p>' +
-      '<header class="sheet__head"><p class="eyebrow">' + esc(BOOK.title) + ', ' + esc(BOOK.edition) + ' \u00b7 pp. ' + esc(d.pages) + '</p><h1>Chapter ' + n + ': ' + esc(c.title) + '</h1>' + (d.theorist ? '<p>' + esc(d.theorist.name + ' (' + (d.theorist.born || '') + '\u2013' + (d.theorist.died || '') + ')' + (d.theorist.school ? ' \u00b7 ' + d.theorist.school : '')) + '</p>' : '') + '</header>' +
+      '<header class="sheet__head"><p class="eyebrow">' + esc(BOOK.title) + ', ' + esc(BOOK.edition) + ' \u00b7 pp. ' + esc(d.pages) + '</p><h1>Chapter ' + n + ': ' + esc(c.title) + '</h1>' + (d.theorist ? '<p>' + esc(d.theorist.name + ' (' + A.livesText(d.theorist) + ')' + (d.theorist.school ? ' \u00b7 ' + d.theorist.school : '')) + '</p>' : '') + '</header>' +
       '<div class="sheet__cols"><section><h2>High-yield</h2><ol class="sheet__hy">' + d.hy.map(function (h) { return '<li><strong>' + esc(dot(h.t)) + '</strong> ' + plainRich(h.d) + '</li>'; }).join('') + '</ol></section>' +
       ((d.lookalikes || []).length ? '<section><h2>Tell them apart</h2><ul class="sheet__alike">' + d.lookalikes.map(function (l) { return '<li><strong>' + esc(l.title) + ':</strong> ' + plainRich(l.tell) + '</li>'; }).join('') + '</ul></section>' : '') +
       (d.profile ? '<section><h2>Theory at a glance</h2><ul>' + ASPECTS.map(function (x) { return d.profile[x[0]] ? '<li><strong>' + x[1] + ':</strong> ' + plainRich(d.profile[x[0]]) + '</li>' : ''; }).join('') + '</ul></section>' : '') +
@@ -679,8 +680,11 @@ window.PTT_TOOLS = function (A) {
     ev.sort(function (a, b) { return a.y - b.y; });
     return h + '<h2>Lifespans</h2><div class="table-wrap life"><div class="life__in"><div class="life__axis"><span></span><div class="life__track">' + [1850, 1875, 1900, 1925, 1950, 1975, 2000, 2025].map(function (y) { return '<span style="left:' + yp(y) + '%">' + y + '</span>'; }).join('') + '</div></div>' +
       all.map(function (c, i) {
-        var T = CH[c.n].theorist, b = parseInt(T.born, 10), dd = parseInt(T.died, 10) || new Date().getFullYear();
-        return '<div class="life__row"><a href="#/theorist/' + c.n + '">' + esc(tName(c.n)) + '</a><div class="life__track"><span class="life__bar stg--' + TONES[i % 5] + '" style="left:' + yp(b) + '%;width:' + (yp(dd) - yp(b)) + '%">' + esc(T.died ? T.born + '\u2013' + T.died : 'born ' + T.born) + '</span></div></div>';
+        var T = CH[c.n].theorist;
+        return (T.people || [{ name: tName(c.n), born: T.born, died: T.died }]).map(function (P) {
+        var b = parseInt(P.born, 10), dd = parseInt(P.died, 10) || new Date().getFullYear();
+        return '<div class="life__row"><a href="#/theorist/' + c.n + '">' + esc(P.name) + '</a><div class="life__track"><span class="life__bar stg--' + TONES[i % 5] + '" style="left:' + yp(b) + '%;width:' + (yp(dd) - yp(b)) + '%">' + esc(P.died ? P.born + '\u2013' + P.died : 'born ' + P.born) + '</span></div></div>';
+        }).join('');
       }).join('') + '</div></div>' +
       '<h2>Connections</h2>' + all.map(function (c) { return CH[c.n].relations ? '<details class="lens" ' + (all.length === 1 ? 'open' : '') + '><summary><span class="lens__n">' + c.n + '</span>' + esc(tName(c.n)) + '<span class="lens__show">Show</span></summary>' + relationsBlock(c.n).replace('<h2>Connections</h2>', '') + '</details>' : ''; }).join('') +
       '<h2>Combined timeline</h2><ol class="timeline timeline--all">' + ev.map(function (x) { return '<li><span class="timeline__y">' + esc(x.ys) + '</span><span><span class="tl-who stg--' + x.tone + '">' + esc(tName(x.n)) + '</span> ' + rich(x.t) + '</span></li>'; }).join('') + '</ol></div>';

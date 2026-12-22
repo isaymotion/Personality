@@ -25,7 +25,7 @@ window.BOOK = {
     { n: 15, part: 'V', title: 'Buss: Evolutionary Theory of Personality', short: 'Buss', theorist: 'Buss', status: 'ready' },
     { n: 16, part: 'VI', title: 'Skinner: Behavioral Analysis', short: 'Skinner', theorist: 'Skinner', status: 'ready' },
     { n: 17, part: 'VI', title: 'Bandura: Social Cognitive Theory', short: 'Bandura', theorist: 'Bandura', status: 'ready' },
-    { n: 18, part: 'VI', title: 'Rotter and Mischel: Cognitive Social Learning Theory', short: 'Rotter & Mischel', theorist: 'Rotter & Mischel', status: 'soon' },
+    { n: 18, part: 'VI', title: 'Rotter and Mischel: Cognitive Social Learning Theory', short: 'Rotter & Mischel', theorist: 'Rotter & Mischel', status: 'ready' },
     { n: 19, part: 'VI', title: 'Kelly: Psychology of Personal Constructs', short: 'Kelly', theorist: 'Kelly', status: 'soon' }
   ],
   PARTS: {

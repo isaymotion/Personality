@@ -3,7 +3,7 @@ window.APP_META = {
   name: 'Personality Theories Trainer',
   short: 'Personality',
   tagline: 'Feist · Theories of Personality',
-  version: '1.17.0',
+  version: '1.18.0',
   repo: 'personality',
   attribution: 'App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com'
 };
