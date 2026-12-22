@@ -607,7 +607,7 @@ window.PTT_TOOLS = function (A) {
   /* ----- Head-to-head ----- */
   VIEWS.versus = function () {
     var all = theoristChapters('profile'), pick = [].slice.call(arguments).map(Number).filter(function (n) { return all.some(function (c) { return c.n === n; }); });
-    var h = head('Head-to-head', 'Put two or three theories side by side, aspect by aspect. Each theorist joins when the chapter is added.', ['#/compare', 'Compare']);
+    var h = head('Head-to-head', 'Put two or three theories side by side, aspect by aspect.', ['#/compare', 'Compare']);
     if (!all.length) return h + '<div class="empty"><h2>Opens with Chapter 2</h2><p>The first theorist chapter adds the first profile.</p></div></div>';
     if (!pick.length) pick = all.slice(0, 3).map(function (c) { return c.n; });
     var chips = '<div class="filters" role="group" aria-label="Theorists to compare">' + all.map(function (c) {
@@ -695,7 +695,7 @@ window.PTT_TOOLS = function (A) {
   VIEWS['case'] = function () {
     var cs = runCase(), all = theoristChapters('caseLens'), notes = obj('caseNotes');
     if (!cs) return A.missingView();
-    return head('Running case', 'The same patient, formulated through each theorist as chapters are added. Write your own formulation before you reveal one. ' + A.originalTag()) +
+    return head('Running case', 'The same patient, formulated through each theorist. Write your own formulation before you reveal one. ' + A.originalTag()) +
       '<div class="case"><p>' + rich(cs.vignette) + '</p></div>' +
       '<label class="field"><span>Your formulation (saved on this device)</span><textarea rows="4" data-case-note="run/all">' + esc(notes['run/all'] || '') + '</textarea></label>' +
       (all.length ? '<div class="lenses">' + all.map(function (c) {

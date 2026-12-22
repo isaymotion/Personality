@@ -748,7 +748,7 @@
   VIEWS.chapters = function () {
     var parts = {};
     BOOK.CHAPTERS.forEach(function (c) { (parts[c.part] = parts[c.part] || []).push(c); });
-    return head('Chapters', esc(BOOK.title + ', ' + BOOK.edition + ' \u00b7 ' + BOOK.authors) + '. Chapters are added one at a time.') +
+    return head('Chapters', esc(BOOK.title + ', ' + BOOK.edition + ' \u00b7 ' + BOOK.authors) + '. All 19 chapters are ready.') +
       Object.keys(parts).map(function (p) {
         return '<h2 class="part-h">Part ' + esc(p) + ' \u00b7 ' + esc(BOOK.PARTS[p] || '') + '</h2>' + parts[p].map(function (c) {
           var ready = c.status === 'ready' && CH[c.n];
@@ -1165,7 +1165,7 @@
       ['#/match', 'match', 'Match game', 'Which perspective? Whose concept?'],
       ['#/alike', 'twin', 'Look-alikes', 'Easily confused ideas, side by side']
     ].concat(EXT.compare() || []);
-    return head('Compare', 'Tools that grow as chapters are added: each new theorist joins the compass, the scorecard and the match game.') +
+    return head('Compare', 'Every theorist, side by side: the compass, the scorecard, the match game and more.') +
       '<div class="hubs">' + items.map(function (x) { return '<a class="hub" href="' + x[0] + '">' + icon(x[1], 'hub__ico') + '<span class="hub__t">' + esc(x[2]) + '</span><span class="hub__m">' + esc(x[3]) + '</span></a>'; }).join('') + '</div></div>';
   };
 
@@ -1175,7 +1175,7 @@
     return null;
   }
   VIEWS.theorists = function () {
-    return head('Theorists', 'The book\u2019s theorists grouped by the five perspectives of Table 1.1. Cards open as their chapters are added.', ['#/compare', 'Compare']) +
+    return head('Theorists', 'The book\u2019s theorists grouped by the five perspectives of Table 1.1.', ['#/compare', 'Compare']) +
       BOOK.PERSPECTIVES.map(function (p) {
         return '<section class="persp"><h2>' + esc(p.name) + '</h2><p class="muted">' + esc(p.gist) + '</p><div class="chips">' + p.figures.map(function (f) {
           var c = chapterFor(f), ready = c && CH[c.n] && CH[c.n].theorist;
@@ -1192,7 +1192,7 @@
     var mine = store.get('myCompass', {}) || {}, theorists = readyChapters().filter(function (c) { return CH[c.n].humanity; });
     var shown = store.get('compassShow', null);
     if (!shown) shown = theorists.map(function (c) { return c.n; });
-    return head('Humanity compass', 'The six dimensions Feist uses to describe every theorist\u2019s concept of humanity (Chapter 1). Set where <em>you</em> stand, then compare with each theorist as chapters are added.', ['#/compare', 'Compare']) +
+    return head('Humanity compass', 'The six dimensions Feist uses to describe every theorist\u2019s concept of humanity (Chapter 1). Set where <em>you</em> stand, then compare with each theorist.', ['#/compare', 'Compare']) +
       (theorists.length
         ? '<div class="chips" role="group" aria-label="Show theorists">' + theorists.map(function (c, i) { var on = shown.indexOf(c.n) >= 0; return '<button type="button" class="chip' + (on ? ' chip--on' : '') + '" data-show-th="' + c.n + '" aria-pressed="' + on + '"><span class="dot" style="background:' + DOT_COLORS[i % DOT_COLORS.length] + '"></span>' + esc(c.short) + '</button>'; }).join('') + '</div>'
         : '<div class="callout"><p class="callout__title">Theorists join from Chapter 2</p>Each theorist chapter ends with \u201cConcept of Humanity\u201d, where the book places the theorist on these six dimensions. They will appear here as markers you can overlay. For now, set your own position.</div>') +
@@ -1238,7 +1238,7 @@
   var RATING = { 'very high': 5, high: 4, moderate: 3, low: 2, 'very low': 1 };
   VIEWS.scorecard = function () {
     var th = readyChapters().filter(function (c) { return CH[c.n].scorecard; });
-    return head('Theory scorecard', 'Every Critique section rates the theory on the six criteria of a useful theory (Chapter 1). Ratings fill in as chapters are added.', ['#/compare', 'Compare']) +
+    return head('Theory scorecard', 'Every Critique section rates the theory on the six criteria of a useful theory (Chapter 1).', ['#/compare', 'Compare']) +
       (th.length ? '<div class="table-wrap"><table class="score-t"><thead><tr><th>Criterion</th>' + th.map(function (c) { return '<th>' + esc(c.short) + '</th>'; }).join('') + '</tr></thead><tbody>' +
         BOOK.CRITERIA.map(function (cr) { return '<tr><th scope="row">' + esc(cr.name) + '</th>' + th.map(function (c) { var r = CH[c.n].scorecard[cr.id]; return '<td>' + (r ? '<span class="rating rating--' + (RATING[r.r] || 0) + '" title="' + esc(r.why || '') + '">' + esc(r.r) + (r.implied ? '*' : '') + '</span>' : '\u2014') + '</td>'; }).join('') + '</tr>'; }).join('') +
         '</tbody></table></div><p class="muted small">* The book describes this criterion without a single rating word; the rating shown is this app\u2019s reading of that description.</p>' +

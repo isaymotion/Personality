@@ -4,6 +4,18 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.19.0',
+    date: '2026-12-22',
+    title: 'Chapter 19: Kelly, the last chapter',
+    items: [
+      { type: 'content', text: 'Chapter 19 reader: Kelly\u2019s psychology of personal constructs in 21 section summaries, from his life and the person as scientist to constructive alternativism, personal constructs, the basic postulate and its 11 corollaries, roles, abnormal development (threat, fear, anxiety and guilt), fixed-role therapy and the Rep test, then the research, the critique and the concept of humanity.', href: '#/ch/19' },
+      { type: 'content', text: 'Chapter 19 practice: 69 flashcards, a 40-question quiz, 25 high-yield points, 10 look-alikes, 4 diagrams (a hierarchy of constructs, the postulate and its corollaries, the four elements of disturbance, and fixed-role therapy), 10 Explain it questions and 3 original cases.', href: '#/ch/19/cards' },
+      { type: 'feature', text: 'Mini-trainers: Which corollary?, Threat, fear, anxiety or guilt?, Is the construct complete? and Name the concept.', href: '#/ch/19/drills' },
+      { type: 'feature', text: 'Kelly joins Head-to-head, the Theorist cards, Humanity compass, Theory scorecard, Influences and timeline, the Running case and the match game.', href: '#/compare' },
+      { type: 'update', text: 'The book is complete: all 19 chapters are now in the app, and mixed quizzes, exams and the study plan cover every chapter.', href: '#/chapters' }
+    ]
+  },
+  {
     version: '1.18.0',
     date: '2026-12-22',
     title: 'Chapter 18: Rotter and Mischel',

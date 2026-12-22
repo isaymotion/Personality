@@ -4,7 +4,7 @@ Chapter-by-chapter study companion for Feist, Feist & Roberts' Theories of Perso
 
 **Live site:** https://isaymotion.github.io/personality/ (repo `isaymotion/personality`)
 
-Chapters are added one at a time. **Ready: Chapters 1 to 18.** Chapter 19 shows as "Coming soon".
+**All 19 chapters are ready** (added one at a time, December 2026).
 
 ## Features
 
@@ -21,7 +21,7 @@ Chapters are added one at a time. **Ready: Chapters 1 to 18.** Chapter 19 shows 
 - Under each section in Read: **Bookmark**, **Add note** and **Listen**. At the top of Read: **Listen**, **Present** (full-screen slides with discussion prompts, `#/present/N`) and **Summary sheet** (printable, `#/sheet/N`).
 - A missed quiz or exam question links back to its section (`#/ch/N/read/<section id>`).
 
-**Across chapters** (they grow as each chapter is added)
+**Across chapters** (they draw on every chapter)
 - **Review**: due and new flashcards from all chapters; **Quiz**: mixed quiz and missed-questions retry; **High-yield** for all chapters.
 - **Compare**: **Theorists** roster by perspective (Table 1.1); **Humanity compass** (the six dimensions; set your own position, then overlay each theorist's position from the chapter's Concept of Humanity section); **Theory scorecard** (each Critique section's rating on the six criteria); **Match game** (Which perspective?; Whose concept? from Chapter 2); **Look-alikes**.
 - **Exam mode** (`#/exam`): timed mixed exam, feedback only after submitting, breakdown by chapter, topic and section. **Progress** (`#/progress`): chapter progress, streak, weak areas, exam history. **Study plan** (`#/plan`): target date, finish-by date per chapter, new cards a day. **Notes and bookmarks** (`#/notes`).
