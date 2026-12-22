@@ -4,6 +4,18 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.17.0',
+    date: '2026-12-22',
+    title: 'Chapter 17: Bandura',
+    items: [
+      { type: 'content', text: 'Chapter 17 reader: Bandura\u2019s social cognitive theory in 19 section summaries, from his life and the chance meeting on a golf course to observational and enactive learning, triadic reciprocal causation, chance encounters, human agency, self-efficacy and its four sources, proxy agency and collective efficacy, self-regulation, moral agency and disengagement, depression, phobias, aggression and the Bobo doll study, and therapy, then the research on diabetes, bullying and global problems, the critique and the concept of humanity.', href: '#/ch/17' },
+      { type: 'content', text: 'Chapter 17 practice: 66 flashcards, a 38-question quiz, 25 high-yield points, 10 look-alikes, 4 diagrams (triadic reciprocal causation, the ways of disengaging internal control, efficacy combined with environment, and the factors in self-regulation), 10 Explain it questions and 3 original cases.', href: '#/ch/17/cards' },
+      { type: 'feature', text: 'Mini-trainers: Which process of observational learning?, Which source of self-efficacy?, Which way of disengaging? and Name the concept.', href: '#/ch/17/drills' },
+      { type: 'feature', text: 'Bandura joins Head-to-head, the Theorist cards, Humanity compass, Theory scorecard, Influences and timeline, the Running case and the Whose concept? match game.', href: '#/versus' },
+      { type: 'correction', text: 'Humanity compass on phones: names such as Bandura and Eysenck no longer break onto a second line.', href: '#/compass' }
+    ]
+  },
+  {
     version: '1.16.0',
     date: '2026-12-22',
     title: 'Chapter 16: Skinner',
