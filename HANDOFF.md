@@ -109,7 +109,7 @@ APP=/home/claude/personality python3 /home/claude/devtools/tools/qa_diagrams.py 
 | iPhone top bar fixes (1.20.1 and 1.20.2) and full screen from the sidebar button (1.21.0, 2026-12-23), built in other chats | Done |
 
 ## 7. Next step
-**Do not rebuild a chapter from an old restart prompt.** All 19 are published; an old Chapter 18 prompt (1.17.0 to 1.18.0) was pasted on 23 December 2026 and nothing was rebuilt. Baseline checks on 1.21.0 (commit 68aa331) passed that day, and Chapter 18 was verified again against the book.
+**Do not rebuild a chapter from an old restart prompt.** All 19 are published; an old Chapter 18 prompt (1.17.0 to 1.18.0) was pasted on 23 December 2026 and nothing was rebuilt. Baseline checks on 1.21.0 (commit 68aa331) passed that day, and `chapter_verify.js` passed for Chapter 18 (structure and copied text only; the facts were not re-read).
 
 **The book and the closing pass are complete (1.20.0, commit 1e65f35); the current release is 1.21.0 (23 December 2026, commit 68aa331). Nothing is pending.** What remains is optional; ask Dr. Navarro which she wants:
 1. Her review of the Tagalog menu names, and Listen mode tried on her phone.
