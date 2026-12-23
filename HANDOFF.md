@@ -4,7 +4,7 @@
 - Study web app for Feist, Roberts & Feist, *Theories of Personality*, 10th ed., for incoming psychiatry residents (MMWGH). Built **one chapter per chat**.
 - Repo `isaymotion/personality` (lowercase), branch `main` = the published site. Live: https://isaymotion.github.io/personality/
 - Tools + this doc: branch `dev-tools` (not published). Project doc copy: `claude/handoff.md`.
-- Current version **1.20.0** (all 19 chapters, study tools, comparison tools, section list beside the text, two-page summary sheets, links to her other apps for every chapter).
+- Current version **1.21.0** (all 19 chapters, full screen from the sidebar button, study tools, comparison tools, section list beside the text, two-page summary sheets, links to her other apps for every chapter).
 
 ## 2. Fixed rules
 - Load skills `isaymotion-study-app` + `isaymotion-app-design` before building; `study-app-chapter-add` for a new chapter.
@@ -54,7 +54,7 @@ Counts — Ch1: 10 sections, 48 cards, 31 quiz, 18 HY, 9 look-alikes, 5 drills, 
 2. Draft `data/chNN.js` (fill in `tools/prompts/draft_chapter.md`; the drafter must finish with `node tools/chapter_verify.js <app> N /tmp/chN.txt` at `ERRORS 0`). Read the Critique and Concept of Humanity paragraphs yourself (`grep -n "Concept of Humanity" /tmp/chN.txt`) and confirm the six ratings and six placements; mark `implied: true` where there is no rating word.
 3. Fact-check with a Sonnet subagent (`tools/prompts/factcheck_chapter.md`, report only); apply fixes with `tools/patch_data.py`, then rerun `chapter_verify.js` (a fix can reintroduce a 13-word overlap: this caused 1.5.1).
 4. Register: `<script src="data/chNN.js">` after the previous chapter in `index.html`; add `'./data/chNN.js'` to `CORE` in `sw.js`; `status:'ready'` in `data/book.js`. Add `BOOK.LINKS[n]` only for chapters verified in the other apps (filled for all 19 since 1.20.0; check with `tools/qa_links.py`).
-5. Changelog entry + version bump (next: **1.20.1** for a fix, **1.21.0** for new features; in `qa_views.py` point the chapter routes at the new chapter), `tools/qa_diagrams.py` (every diagram label and every compass name readable), `make_offline_list.py`, `check_sw.py`, `check_design.py --browser`, `tools/qa_test.py` (add the new chapter's routes to ROUTES), `node tools/termcheck.js <app folder> [N]` (checks the newest chapter by default: links resolve, no `[[` outside sections, no duplicate diagram/case/drill/look-alike ids across chapters).
+5. Changelog entry + version bump (next: **1.21.1** for a fix, **1.22.0** for new features; in `qa_views.py` point the chapter routes at the new chapter), `tools/qa_diagrams.py` (every diagram label and every compass name readable), `make_offline_list.py`, `check_sw.py`, `check_design.py --browser`, `tools/qa_test.py` (add the new chapter's routes to ROUTES), `node tools/termcheck.js <app folder> [N]` (checks the newest chapter by default: links resolve, no `[[` outside sections, no duplicate diagram/case/drill/look-alike ids across chapters).
 6. Commit + `git -c push.negotiate=true push origin main`. Update this doc (dev-tools and project doc).
 
 PDF page ranges: Ch1 23–39 · Ch2 Freud 41–92 · Ch3 Adler 93–127 · Ch4 Jung 128–169 · Ch5 Klein 170–199 · Ch6 Horney 200–226 · Ch7 Erikson 227–262 · Ch8 Fromm 263–291 · Ch9 Maslow 293–329 · Ch10 Rogers 330–365 · Ch11 May 366–397 · Ch12 Allport 399–428 · Ch13 McCrae & Costa 429–455 · Ch14 Eysenck 457–483 · Ch15 Buss 484–515 · Ch16 Skinner 517–554 · Ch17 Bandura 555–589 · Ch18 Rotter & Mischel 590–630 · Ch19 Kelly 631–660 · Glossary 661–675.
@@ -106,9 +106,12 @@ APP=/home/claude/personality python3 /home/claude/devtools/tools/qa_diagrams.py 
 | Ch 19 Kelly (1.19.0, 2026-12-22); captions that said "as chapters are added" reworded | Done |
 | **All 19 chapters** | **Done** |
 | Closing pass (1.20.0, 2026-12-22): summary sheets on 2 pages, `BOOK.LINKS` for Ch 11, 14, 15, 17, 18, 19, separate lifespans for McCrae and Costa | Done |
+| iPhone top bar fixes (1.20.1 and 1.20.2) and full screen from the sidebar button (1.21.0, 2026-12-23), built in other chats | Done |
 
 ## 7. Next step
-**The book and the closing pass are complete (1.20.0, published 22 December 2026, commit 1e65f35). Nothing is pending.** What remains is optional; ask Dr. Navarro which she wants:
+**Do not rebuild a chapter from an old restart prompt.** All 19 are published; an old Chapter 18 prompt (1.17.0 to 1.18.0) was pasted on 23 December 2026 and nothing was rebuilt. Baseline checks on 1.21.0 (commit 68aa331) passed that day, and Chapter 18 was verified again against the book.
+
+**The book and the closing pass are complete (1.20.0, commit 1e65f35); the current release is 1.21.0 (23 December 2026, commit 68aa331). Nothing is pending.** What remains is optional; ask Dr. Navarro which she wants:
 1. Her review of the Tagalog menu names, and Listen mode tried on her phone.
 2. Ratings she may want changed: Ch18 guides (high → moderate), Ch16 optimism (+1 → +2), Ch15 falsifiable and optimism, Ch14 uniqueness, Ch12 unconscious, Ch11 optimism, Ch19 parsimony and teleology (below).
 3. A printed summary sheet tried from her own phone or computer (only tested in Chromium).
