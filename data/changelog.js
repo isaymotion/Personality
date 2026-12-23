@@ -4,6 +4,14 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.21.1',
+    date: '2026-12-23',
+    title: 'Death years for Bandura and Mischel',
+    items: [
+      { type: 'update', text: 'Bandura (1925\u20132021) and Mischel (1930\u20132018) now show their death years on the theorist cards, the summary sheets and the Lifespans chart. The book does not give these two years, so each is marked as coming from outside the book.', href: '#/lineage' }
+    ]
+  },
+  {
     version: '1.21.0',
     date: '2026-12-23',
     title: 'Full screen from the sidebar button',

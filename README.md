@@ -32,7 +32,7 @@ Chapter-by-chapter study companion for Feist, Feist & Roberts' Theories of Perso
 
 ## Content rules
 
-Study content comes only from the book. Items marked `original: true` in the data (some drill items and all Case lens cases) are written for this app to practise the book's concepts, and the app labels them.
+Study content comes only from the book, except the death years of Bandura (2021) and Mischel (2018), which are marked `diedOutside: true` and labelled in the app. Items marked `original: true` in the data (some drill items and all Case lens cases) are written for this app to practise the book's concepts, and the app labels them.
 
 ## Adding the next chapter
 

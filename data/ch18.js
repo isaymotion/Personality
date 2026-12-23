@@ -654,7 +654,7 @@ window.CH[18] = {
   theorist: {
     name: 'Julian Rotter and Walter Mischel',
     born: '1916 (Rotter) and 1930 (Mischel)',
-    people: [{ name: 'Rotter', born: 1916, died: 2014 }, { name: 'Mischel', born: 1930 }],
+    people: [{ name: 'Rotter', born: 1916, died: 2014 }, { name: 'Mischel', born: 1930, died: 2018, diedOutside: true }],
     place: 'Brooklyn, New York (Rotter); Vienna, Austria (Mischel)',
     school: 'Cognitive social learning theory (Part VI, Learning-Cognitive Theories)',
     timeline: [

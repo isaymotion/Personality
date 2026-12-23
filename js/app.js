@@ -1217,10 +1217,17 @@
     if (T.people) return T.people.map(function (p) { return p.name + (p.died ? ' ' + p.born + '\u2013' + p.died : ', born ' + p.born); }).join('; ');
     return T.born ? (T.died ? T.born + '\u2013' + T.died : 'Born ' + T.born) : '';
   }
+  /* A death year the book does not give (diedOutside: true on the theorist or on one of theorist.people) is always labelled */
+  function livesNote(T) {
+    return (T.people || [T]).filter(function (p) { return p.died && p.diedOutside; }).map(function (p) {
+      return (T.people ? p.name + '\u2019s death year (' : 'The death year (') + p.died + ') is from outside the book.';
+    }).join(' ');
+  }
   CH_VIEW.theorist = function (n, d) { return theoristCard(n); };
   function theoristCard(n) {
     var d = CH[n], T = d && d.theorist; if (!T) return '<div class="empty"><p>No theorist card for this chapter.</p></div>';
     return '<div class="card"><h2>' + esc(T.name) + '</h2><p class="muted">' + esc(livesText(T) + (T.place ? ' \u00b7 ' + T.place : '')) + '</p>' +
+      (livesNote(T) ? '<p class="muted small">' + esc(livesNote(T)) + '</p>' : '') +
       (T.school ? '<p><strong>School:</strong> ' + esc(T.school) + '</p>' : '') +
       (T.timeline ? '<ol class="timeline">' + T.timeline.map(function (x) { return '<li><span class="timeline__y">' + esc(x.y) + '</span><span>' + richText(x.t) + '</span></li>'; }).join('') + '</ol>' : '') +
       (T.influences ? '<h3>Influences</h3><ul>' + T.influences.map(function (x) { return '<li>' + richText(x) + '</li>'; }).join('') + '</ul>' : '') + '</div>' + EXT.theorist(n, d);
@@ -1407,7 +1414,7 @@
       addMistake: addMistake, clearMistake: clearMistake, originalTag: originalTag, lookupTerm: lookupTerm, diagramBlock: diagramBlock, alikeBlock: alikeBlock,
       theoristCard: theoristCard, parts: parts, route: route, missingView: missingView, reduceMotion: reduceMotion, RATING: RATING,
       setNewPerDay: function (v) { NEW_PER_DAY = +v || 20; store.set('newPerDay', NEW_PER_DAY); }, newPerDay: function () { return NEW_PER_DAY; },
-      lang: function () { return lang; }, t: t, attribution: ATTRIBUTION, livesText: livesText
+      lang: function () { return lang; }, t: t, attribution: ATTRIBUTION, livesText: livesText, livesNote: livesNote
     });
   }
 

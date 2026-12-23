@@ -617,6 +617,7 @@ window.CH[17] = {
   theorist: {
     name: 'Albert Bandura',
     born: '1925',
+    died: '2021', diedOutside: true,   /* not in the book; added at Dr. Navarro's request, labelled in the app */
     place: 'Mundare, Alberta, Canada',
     school: 'Social cognitive theory (Part VI, Learning-Cognitive Theories)',
     timeline: [
