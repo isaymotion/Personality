@@ -562,7 +562,7 @@ window.PTT_TOOLS = function (A) {
     return '<div class="deck" id="deck" tabindex="-1"></div>';
   };
   AFTER.present = function () { document.body.classList.add('presenting'); paintDeck(); var el = document.getElementById('deck'); if (el) el.focus({ preventScroll: true }); };
-  function leavePresent() { document.body.classList.remove('presenting'); DECK = null; try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} }
+  function leavePresent() { document.body.classList.remove('presenting'); DECK = null; try { if (document.fullscreenElement && !document.documentElement.classList.contains('focus-mode')) document.exitFullscreen(); } catch (e) {} }
   function paintDeck() {
     var el = document.getElementById('deck'); if (!el || !DECK) return;
     var s = DECK.slides[DECK.i], fs = !!document.documentElement.requestFullscreen;
