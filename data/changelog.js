@@ -4,6 +4,16 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.22.1',
+    date: '2026-12-24',
+    title: 'Fairer quizzes',
+    items: [
+      { type: 'correction', text: 'Quizzes and exams: the right answer was often the longest choice, so it could be guessed. The choices in 306 questions across all 19 chapters are now closer in length. Your saved scores and missed questions are kept.', href: '#/quiz' },
+      { type: 'content', text: 'Chapters 1 to 3: 13 new quiz questions and 10 new flashcards, so sections such as the critique of Freud and the concept of humanity now have practice too.', href: '#/ch/2/quiz' },
+      { type: 'correction', text: 'Chapter 2: tapping \u201cdrives\u201d now shows its definition.', href: '#/ch/2' }
+    ]
+  },
+  {
     version: '1.22.0',
     date: '2026-12-24',
     title: 'How to Use, with a guided tour',
