@@ -28,6 +28,7 @@ Chapter-by-chapter study companion for Feist, Feist & Roberts' Theories of Perso
 - **Head-to-head** (`#/versus`), **Stages by age** (`#/stages`), **Influences and timeline** (`#/lineage`) and the **Running case** (`#/case`) are filled by each theorist chapter's `profile`, `stages`, `relations` and `caseLens`.
 - **In your other apps**: `BOOK.LINKS` in `data/book.js` maps a chapter to related chapters in Kaplan Study, the DSM-5-TR app, MI Trainer and CBT Trainer; shown at the end of Read.
 - **Glossary**: the book's full glossary (460 terms), with a filter and A to Z.
+- **How to Use** (menu > How to Use): short guides to each part of the app, with a guided tour on the real screens. The words and steps are in `data/howto.js`; `js/tour.js` is the shared engine and is the same file in every app.
 - Standard isaymotion shell: search (`/`), back/forward (`Alt+Left/Right`), Display sheet (text size, theme, colour), What's new, backup export/import/undo, offline copy, installable.
 
 ## Content rules
