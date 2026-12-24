@@ -39,7 +39,7 @@ async def main():
     await pg.click('.mark-read >> nth=0'); rd=await pg.evaluate("localStorage.getItem('ptt:v1:read')"); assert 'intro' in rd
     # quiz
     await pg.goto('http://127.0.0.1:8765/index.html#/ch/1/quiz'); await pg.wait_for_timeout(300)
-    for i in range(31):
+    for i in range(32):
       await pg.locator('#runner .opt').first.click(); await pg.wait_for_timeout(30)
       await pg.click('[data-run="next"]'); await pg.wait_for_timeout(30)
     assert await pg.locator('.result-card').count()==1; await pg.screenshot(path=f'{OUT}/i_quiz_result.png',full_page=True)
