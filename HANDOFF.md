@@ -4,7 +4,7 @@
 - Study web app for Feist, Roberts & Feist, *Theories of Personality*, 10th ed., for incoming psychiatry residents (MMWGH). Built **one chapter per chat**.
 - Repo `isaymotion/personality` (lowercase), branch `main` = the published site. Live: https://isaymotion.github.io/personality/
 - Tools + this doc: branch `dev-tools` (not published). Project doc copy: `claude/handoff.md`.
-- Current version **1.22.1** (24 December 2026, commit 1d49153; all 19 chapters, How to Use guide with guided tour, full screen from the sidebar button, study tools, comparison tools, section list beside the text, two-page summary sheets, links to her other apps for every chapter).
+- Current version **1.23.0** (24 December 2026, commit a886409; all 19 chapters, applied question bank, How to Use guide with guided tour, full screen from the sidebar button, study tools, comparison tools, section list beside the text, two-page summary sheets, links to her other apps for every chapter).
 
 ## 2. Fixed rules
 - Load skills `isaymotion-study-app` + `isaymotion-app-design` before building; `study-app-chapter-add` for a new chapter.
@@ -54,7 +54,7 @@ Counts — Ch1: 10 sections, 48 cards, 31 quiz, 18 HY, 9 look-alikes, 5 drills, 
 2. Draft `data/chNN.js` (fill in `tools/prompts/draft_chapter.md`; the drafter must finish with `node tools/chapter_verify.js <app> N /tmp/chN.txt` at `ERRORS 0`). Read the Critique and Concept of Humanity paragraphs yourself (`grep -n "Concept of Humanity" /tmp/chN.txt`) and confirm the six ratings and six placements; mark `implied: true` where there is no rating word.
 3. Fact-check with a Sonnet subagent (`tools/prompts/factcheck_chapter.md`, report only); apply fixes with `tools/patch_data.py`, then rerun `chapter_verify.js` (a fix can reintroduce a 13-word overlap: this caused 1.5.1).
 4. Register: `<script src="data/chNN.js">` after the previous chapter in `index.html`; add `'./data/chNN.js'` to `CORE` in `sw.js`; `status:'ready'` in `data/book.js`. Add `BOOK.LINKS[n]` only for chapters verified in the other apps (filled for all 19 since 1.20.0; check with `tools/qa_links.py`).
-5. Changelog entry + version bump (next: **1.22.2** for a fix, **1.23.0** for new features; in `qa_views.py` point the chapter routes at the new chapter), `tools/qa_diagrams.py` (every diagram label and every compass name readable), `make_offline_list.py`, `check_sw.py`, `check_design.py --browser`, `tools/qa_test.py` (add the new chapter's routes to ROUTES), `node tools/termcheck.js <app folder> [N]` (checks the newest chapter by default: links resolve, no `[[` outside sections, no duplicate diagram/case/drill/look-alike ids across chapters).
+5. Changelog entry + version bump (next: **1.23.1** for a fix, **1.24.0** for new features; in `qa_views.py` point the chapter routes at the new chapter), `tools/qa_diagrams.py` (every diagram label and every compass name readable), `make_offline_list.py`, `check_sw.py`, `check_design.py --browser`, `tools/qa_test.py` (add the new chapter's routes to ROUTES), `node tools/termcheck.js <app folder> [N]` (checks the newest chapter by default: links resolve, no `[[` outside sections, no duplicate diagram/case/drill/look-alike ids across chapters).
 6. Commit + `git -c push.negotiate=true push origin main`. Update this doc (dev-tools and project doc).
 
 PDF page ranges: Ch1 23–39 · Ch2 Freud 41–92 · Ch3 Adler 93–127 · Ch4 Jung 128–169 · Ch5 Klein 170–199 · Ch6 Horney 200–226 · Ch7 Erikson 227–262 · Ch8 Fromm 263–291 · Ch9 Maslow 293–329 · Ch10 Rogers 330–365 · Ch11 May 366–397 · Ch12 Allport 399–428 · Ch13 McCrae & Costa 429–455 · Ch14 Eysenck 457–483 · Ch15 Buss 484–515 · Ch16 Skinner 517–554 · Ch17 Bandura 555–589 · Ch18 Rotter & Mischel 590–630 · Ch19 Kelly 631–660 · Glossary 661–675.
@@ -111,12 +111,23 @@ APP=/home/claude/personality python3 /home/claude/devtools/tools/qa_diagrams.py 
 | Small display fixes (1.21.2) and How to Use guide with guided tour (1.22.0), 2026-12-24, built in other chats | Done |
 | Audit of 1.22.0 (2026-12-24, nothing published): see section 7 | Done |
 | Quiz pass (1.22.1, 2026-12-24): choice lengths evened out, Ch 1 to 3 gaps filled, `drives` link fixed | Done |
-| Applied question bank (1.23.0) | **Approved by Dr. Navarro 2026-12-24, NEXT, not started** |
+| Applied question bank (1.23.0, 2026-12-24): 72 original practice questions, Quiz page and Exam mode | Done |
 
 ## 7. Next step
 **Do not rebuild a chapter from an old restart prompt.** All 19 are published; an old Chapter 18 prompt (1.17.0 to 1.18.0) was pasted on 23 December 2026 and nothing was rebuilt. Baseline checks on 1.21.0 (commit 68aa331) passed that day, and `chapter_verify.js` passed for Chapter 18 (structure and copied text only; the facts were not re-read).
 
-**NEXT: 1.23.0, applied question bank (approved by Dr. Navarro on 24 December 2026; not started).** Only about 40 of the 736 quiz items are short scenarios and about 5 have three or more theorists as choices. Build a bank of original "Which theorist?" and scenario questions that compare theories across chapters. Plan:
+**NEXT: nothing is approved or pending.** The app is complete; ask Dr. Navarro what she wants (optional items below). Do not rebuild a chapter, redo the quiz pass, repeat the full fact-check or rebuild the applied bank.
+
+**Applied question bank 1.23.0, done.**
+- `data/applied.js` = `window.APPLIED`: 72 items, 4 per theorist chapter (ids `2a` to `19d`; Ch18 has Mischel 18a and 18d, Rotter 18b and 18c). Fields: `id, kind ('who' 18 | 'scene' 36 | 'lens' 18), original:true, ch, sec` (section to re-read), `tag` (concept, shown only after answering), `q, choices[4], chs[4]` (chapter behind each choice), `answer, why`. No `[[links]]` in them. Loaded after `ch19.js`; in `CORE` of `sw.js`.
+- Keys are `ap/<id>` in `mistakes` and `stats` (chapter items stay `chN/<id>`), so chapter bests, weak areas and progress are untouched. Best scores: `quiz:applied`, `exam:applied`, `exam:mixed`; `exam:all` still belongs to chapter-only exams. `exams` rows get `src:'ap'|'mix'`; `examOpts.src` remembers the choice (default `ch`).
+- `appliedItems(chs, onlyMissed)` in `js/app.js`: an item is used only when ALL FOUR of its chapters are ticked (one chapter alone would give the answer away). Quiz > Applied (`#/quiz/applied`) serves 20 at a time, unanswered ones first. Exam "Both" = about one third applied.
+- How it was made: plan table and brief in `tools/prompts/applied/` (Claude fixed the concept and rivals of all 72; three Opus drafters, 4 minutes; a Sonnet examiner answered blind, 72 of 72 matched the key; two Sonnet fact-checkers found no wrong key and no second answer, 5 imprecise lines fixed; Claude read all 72). The blind examiner did NOT check the book although asked to: a blind pass alone is not a fact-check.
+- Checks: `node tools/applied_check.js <app> [/tmp/book.txt]` (structure, names, balance, length, 10-word overlaps; now lens 27.8% and names 27.3% pick-longest) and `APP=... python3 tools/qa_applied.py` (quiz, missed, exam, saved scores untouched, overflow).
+- Lessons: a theorist who is seldom a wrong choice gives the answer away when shown (Klein, May, Buss and Mischel were raised to 7 to 9 appearances); a right answer that is NEVER the longest is a giveaway too. When swapping a wrong choice check that `why` does not name the old one and that the new one's chapter does not support the stem (May and guilt or destiny, Horney and Fromm on clinging to a partner, Rotter and Mischel never together).
+- Do not use for new items: Ramon (the running case).
+
+Original plan, kept for reference:
 - Label every item as original practice (`original: true` and a visible label), as for the cases. The concept tested, the answer and the `why` come only from the book, with the chapter to re-read.
 - Suggested size: about 60 to 80 items, every theorist the right answer at least 3 times. Suggested home: one new data file (such as `data/applied.js`) with a mode on the Quiz page and an option in Exam mode; design it after reading how `quizItems`, missed questions and Exam mode key their items (`ch<N>/<id>`), so that saved scores are not disturbed.
 - Only one theorist may fit each item. Use the lists of match cues and look-alikes below to avoid ideas shared by two theorists. Vignettes: no real patients, no diagnosis from the vignette, follow the "section text only" exclusions of each chapter.
