@@ -58,11 +58,11 @@ window.PTT_TOOLS = function (A) {
   EXT.answered = function (it, ok, kind) { active(); if (kind === 'quiz') stat(it, ok); };
   EXT.verdict = function (it, ok) {
     var s = !ok && it.sec && it.ch != null ? secOf(it.ch, it.sec) : null;
-    return s ? '<p class="reread"><a href="' + secHref(it.ch, s.id) + '">' + icon('book', 'reread__ico') + 'Re-read: ' + esc(s.h) + '</a></p>' : '';
+    return s ? '<p class="reread"><a href="' + secHref(it.ch, s.id) + '">' + icon('book', 'reread__ico') + 'Re-read: ' + (it.applied ? 'Ch. ' + it.ch + ', ' : '') + esc(s.h) + '</a></p>' : '';
   };
   EXT.missedLink = function (it) {
     var s = it.sec && it.ch != null ? secOf(it.ch, it.sec) : null;
-    return s ? ' <a class="reread-inline" href="' + secHref(it.ch, s.id) + '">Re-read \u201c' + esc(s.h) + '\u201d</a>' : '';
+    return s ? ' <a class="reread-inline" href="' + secHref(it.ch, s.id) + '">Re-read ' + (it.applied ? 'Ch. ' + it.ch + ', ' : '') + '\u201c' + esc(s.h) + '\u201d</a>' : '';
   };
   /* Sections ranked by quiz accuracy (needs at least 2 answers in the section). */
   function sectionStats() {
@@ -322,29 +322,43 @@ window.PTT_TOOLS = function (A) {
       '<form class="card exam-setup" data-exam-setup><fieldset><legend>Chapters</legend><div class="exam-chs">' + chs.map(function (c) {
         return '<label class="check"><input type="checkbox" name="ch" value="' + c.n + '" checked> <span>Ch. ' + c.n + ' \u00b7 ' + esc(c.short) + ' <span class="muted">(' + (CH[c.n].quiz || []).length + ')</span></span></label>';
       }).join('') + '</div></fieldset>' +
+      '<fieldset><legend>Type of questions</legend>' + seg('src', [['ch', 'Chapter'], ['ap', 'Applied'], ['mix', 'Both']], o.src || 'ch') +
+      '<p class="muted small">Applied questions are original practice that compares four theorists. One is asked only when the chapters of all four are ticked. Both makes about a third of the exam applied.</p></fieldset>' +
       '<fieldset><legend>Number of questions</legend>' + seg('count', [[10, '10'], [20, '20'], [30, '30'], [0, 'All']], o.count == null ? 20 : o.count) + '</fieldset>' +
       '<fieldset><legend>Time per question</legend>' + seg('secs', [[45, '45 s'], [60, '60 s'], [90, '90 s'], [0, 'Untimed']], o.secs == null ? 60 : o.secs) + '</fieldset>' +
-      '<p class="muted small">' + total + ' questions available from ' + plural(chs.length, 'chapter') + '.</p>' +
+      '<p class="muted small" data-exam-avail role="status">' + total + ' chapter questions and ' + A.appliedItems(chs.map(function (c) { return c.n; })).length + ' applied questions in the ticked chapters.</p>' +
       '<p><button type="submit" class="btn btn--solid">Start exam</button></p></form>' +
       (hist.length ? '<h2>Past exams</h2>' + historyTable(hist) : '') + '</div>';
   }
+  function pickedChs(f) { return Array.prototype.map.call(f.querySelectorAll('input[name="ch"]:checked'), function (x) { return +x.value; }); }
+  main.addEventListener('change', function (e) {
+    var f = e.target.closest && e.target.closest('[data-exam-setup]'); if (!f) return;
+    var c = pickedChs(f), m = f.querySelector('[data-exam-avail]');
+    if (m) m.textContent = A.quizItems(c).length + ' chapter questions and ' + A.appliedItems(c).length + ' applied questions in the ticked chapters.';
+  });
   function historyTable(hist) {
     return '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Score</th><th>Questions</th><th>Time</th></tr></thead><tbody>' + hist.slice(0, 10).map(function (h) {
-      return '<tr><td>' + esc(fmtDay(h.d, true)) + '</td><td><strong>' + pct(h.r, h.n) + '%</strong></td><td>' + h.r + ' / ' + h.n + '</td><td>' + mmss(h.s) + (h.lim ? ' of ' + mmss(h.lim) : '') + '</td></tr>';
+      return '<tr><td>' + esc(fmtDay(h.d, true)) + '</td><td><strong>' + pct(h.r, h.n) + '%</strong></td><td>' + h.r + ' / ' + h.n + (h.src === 'ap' ? ' <span class="muted">applied</span>' : h.src === 'mix' ? ' <span class="muted">mixed</span>' : '') + '</td><td>' + mmss(h.s) + (h.lim ? ' of ' + mmss(h.lim) : '') + '</td></tr>';
     }).join('') + '</tbody></table></div>';
   }
   main.addEventListener('submit', function (e) {
     var f = e.target;
     if (f.hasAttribute && f.hasAttribute('data-exam-setup')) {
       e.preventDefault();
-      var chs = [], bx = f.querySelectorAll('input[name="ch"]:checked'), i;
-      for (i = 0; i < bx.length; i++) chs.push(+bx[i].value);
-      if (!chs.length) return;
+      var chs = pickedChs(f), msg = f.querySelector('[data-exam-avail]');
+      if (!chs.length) { if (msg) msg.textContent = 'Tick at least one chapter.'; return; }
       var count = +(f.querySelector('input[name="count"]:checked') || {}).value || 0, secs = +(f.querySelector('input[name="secs"]:checked') || {}).value || 0;
-      store.set('examOpts', { count: count, secs: secs });
-      var items = A.quizItems(chs); if (count) items = items.slice(0, count);
+      var src = (f.querySelector('input[name="src"]:checked') || {}).value || 'ch', ap = src === 'ch' ? [] : A.appliedItems(chs), items;
+      if (src === 'ap' && !ap.length) { if (msg) msg.textContent = 'No applied question fits these chapters. Each one compares four theorists, so tick more chapters.'; return; }
+      store.set('examOpts', { count: count, secs: secs, src: src });
+      if (src === 'ap') items = ap;
+      else {
+        items = A.quizItems(chs);
+        if (src === 'mix') { if (count) ap = ap.slice(0, Math.round(count / 3)); items = A.shuffle(ap.concat(count ? items.slice(0, count - ap.length) : items)); }
+      }
+      if (count) items = items.slice(0, count);
       items.forEach(function (it) { it._order = A.shuffle(it.options.map(function (x, k) { return k; })); });
-      EX = { items: items, ans: items.map(function () { return null; }), flag: {}, i: 0, start: Date.now(), limit: secs ? secs * items.length : 0, done: false, chs: chs, confirm: false };
+      EX = { items: items, ans: items.map(function () { return null; }), flag: {}, i: 0, start: Date.now(), limit: secs ? secs * items.length : 0, done: false, chs: chs, src: src, confirm: false };
       location.hash = '#/exam/run';
     } else if (f.hasAttribute && f.hasAttribute('data-plan-form')) {
       e.preventDefault();
@@ -371,6 +385,7 @@ window.PTT_TOOLS = function (A) {
     var it = EX.items[EX.i], n = EX.items.length, left = EX.ans.filter(function (a) { return a === null; }).length, used = (Date.now() - EX.start) / 1000;
     el.innerHTML = '<div class="q-card exam"><div class="q-card__top"><span>Question ' + (EX.i + 1) + ' of ' + n + '</span><span id="exam-clock" class="exam__clock" aria-label="Time">' + (EX.limit ? mmss(EX.limit - used) + ' left' : mmss(used)) + '</span></div>' +
       '<div class="q-bar">' + meter(pct(n - left, n)) + '</div>' +
+      (it.applied ? '<p class="q-card__src">Original practice</p>' : '') +
       '<p class="q-card__q">' + rich(it.prompt) + '</p><div class="opts" role="group" aria-label="Answers">' + it._order.map(function (k, pos) {
         return '<button type="button" class="opt' + (EX.ans[EX.i] === k ? ' is-picked' : '') + '" data-xopt="' + k + '" aria-pressed="' + (EX.ans[EX.i] === k) + '"><span class="opt__k">' + (pos + 1) + '</span><span>' + esc(it.options[k]) + '</span></button>';
       }).join('') + '</div>' +
@@ -417,8 +432,11 @@ window.PTT_TOOLS = function (A) {
       if (ok) A.clearMistake(it.key); else A.addMistake(it.key);
     });
     EX.right = right; active();
-    var h = examHistory(); h.unshift({ d: A.today(), r: right, n: EX.items.length, s: Math.round(EX.used), lim: EX.limit, chs: EX.chs }); store.set('exams', h.slice(0, 30));
-    A.saveBest('exam', 'all', pct(right, EX.items.length));
+    var h = examHistory(), row = { d: A.today(), r: right, n: EX.items.length, s: Math.round(EX.used), lim: EX.limit, chs: EX.chs };
+    if (EX.src !== 'ch') row.src = EX.src;
+    h.unshift(row); store.set('exams', h.slice(0, 30));
+    A.saveBest('exam', EX.src === 'ap' ? 'applied' : EX.src === 'mix' ? 'mixed' : 'all',   // applied and mixed exams keep their own best score
+      pct(right, EX.items.length));
     if (location.hash === '#/exam/result') A.route(); else location.hash = '#/exam/result';
   }
   function breakdown(title, groups) {
@@ -444,7 +462,7 @@ window.PTT_TOOLS = function (A) {
       breakdown('By chapter', byCh) + breakdown('By topic', byTag) + breakdown('By section', bySec) +
       '<p><a class="btn btn--solid" href="#/exam">New exam</a> ' + (wrong.length ? '<a class="btn" href="#/quiz/missed">Retry missed questions</a> ' : '') + '<a class="btn" href="#/progress">Progress</a></p></div>' +
       (wrong.length ? '<h2>Review what you missed</h2><ol class="exam-review">' + wrong.map(function (w) {
-        return '<li><p><strong>' + rich(w.it.prompt) + '</strong></p><p>' + (w.a === null ? '<span class="muted">Not answered.</span> ' : '<span class="verdict is-wrong">Your answer:</span> ' + esc(w.it.options[w.a]) + '<br>') + '<span class="verdict is-right">Correct:</span> ' + esc(w.it.options[w.it.answer]) + '</p>' + (w.it.why ? '<p class="muted">' + rich(w.it.why) + '</p>' : '') + (EXT.missedLink(w.it) ? '<p>' + EXT.missedLink(w.it) + '</p>' : '') + '</li>';
+        return '<li>' + (w.it.applied ? '<p class="q-card__src">Original practice</p>' : '') + '<p><strong>' + rich(w.it.prompt) + '</strong></p><p>' + (w.a === null ? '<span class="muted">Not answered.</span> ' : '<span class="verdict is-wrong">Your answer:</span> ' + esc(w.it.options[w.a]) + '<br>') + '<span class="verdict is-right">Correct:</span> ' + esc(w.it.options[w.it.answer]) + '</p>' + (w.it.why ? '<p class="muted">' + rich(w.it.why) + '</p>' : '') + (EXT.missedLink(w.it) ? '<p>' + EXT.missedLink(w.it) + '</p>' : '') + '</li>';
       }).join('') + '</ol>' : '<p>Perfect score.</p>') + '</div>';
   }
 
@@ -724,6 +742,7 @@ window.PTT_TOOLS = function (A) {
   };
 
   /* ----- search entries for the tools ----- */
+  if ((window.APPLIED || []).length) A.SEARCH_INDEX.push({ title: 'Applied questions', text: 'Which theorist? Original practice questions and scenarios that compare theories across chapters', href: '#/quiz/applied', kind: 'Tool' });
   [['Exam mode', 'Timed mixed exam with a breakdown by chapter and topic', '#/exam'], ['Progress', 'Chapter progress, weak areas, exam history, study streak', '#/progress'], ['Study plan', 'Target date and chapter schedule; new cards a day', '#/plan'], ['Explain it', 'Open questions to answer aloud with model answers', '#/explain'], ['Notes and bookmarks', 'Your bookmarked sections and notes', '#/notes']].forEach(function (x) { A.SEARCH_INDEX.push({ title: x[0], text: x[1], href: x[2], kind: 'Tool' }); });
   rc().forEach(function (c) { (CH[c.n].explain || []).forEach(function (x) { A.SEARCH_INDEX.push({ title: plain(x.q), text: plain(x.a), href: '#/ch/' + c.n + '/explain', kind: 'Explain it' }); }); });
 };

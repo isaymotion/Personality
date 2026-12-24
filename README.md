@@ -22,9 +22,10 @@ Chapter-by-chapter study companion for Feist, Feist & Roberts' Theories of Perso
 - A missed quiz or exam question links back to its section (`#/ch/N/read/<section id>`).
 
 **Across chapters** (they draw on every chapter)
-- **Review**: due and new flashcards from all chapters; **Quiz**: mixed quiz and missed-questions retry; **High-yield** for all chapters.
+- **Review**: due and new flashcards from all chapters; **Quiz**: mixed quiz, **Applied questions** (`#/quiz/applied`) and missed-questions retry; **High-yield** for all chapters.
 - **Compare**: **Theorists** roster by perspective (Table 1.1); **Humanity compass** (the six dimensions; set your own position, then overlay each theorist's position from the chapter's Concept of Humanity section); **Theory scorecard** (each Critique section's rating on the six criteria); **Match game** (Which perspective?; Whose concept? from Chapter 2); **Look-alikes**.
-- **Exam mode** (`#/exam`): timed mixed exam, feedback only after submitting, breakdown by chapter, topic and section. **Progress** (`#/progress`): chapter progress, streak, weak areas, exam history. **Study plan** (`#/plan`): target date, finish-by date per chapter, new cards a day. **Notes and bookmarks** (`#/notes`).
+- **Exam mode** (`#/exam`): timed mixed exam from the chapter quizzes, the applied questions or both, feedback only after submitting, breakdown by chapter, topic and section. **Progress** (`#/progress`): chapter progress, streak, weak areas, exam history. **Study plan** (`#/plan`): target date, finish-by date per chapter, new cards a day. **Notes and bookmarks** (`#/notes`).
+- **Applied questions** (`data/applied.js`): 72 original practice questions, four per theorist chapter, that ask which theorist or whose explanation fits. Each item has `original: true`, `kind` (`who`, `scene`, `lens`), `ch` and `sec` (where to re-read), `chs` (the chapter behind each choice) and is stored under `ap/<id>`, apart from the chapter quizzes, so it never changes their scores. Keep ids stable once published.
 - **Head-to-head** (`#/versus`), **Stages by age** (`#/stages`), **Influences and timeline** (`#/lineage`) and the **Running case** (`#/case`) are filled by each theorist chapter's `profile`, `stages`, `relations` and `caseLens`.
 - **In your other apps**: `BOOK.LINKS` in `data/book.js` maps a chapter to related chapters in Kaplan Study, the DSM-5-TR app, MI Trainer and CBT Trainer; shown at the end of Read.
 - **Glossary**: the book's full glossary (460 terms), with a filter and A to Z.
@@ -33,7 +34,7 @@ Chapter-by-chapter study companion for Feist, Feist & Roberts' Theories of Perso
 
 ## Content rules
 
-Study content comes only from the book, except the death years of Bandura (2021) and Mischel (2018), which are marked `diedOutside: true` and labelled in the app. Items marked `original: true` in the data (some drill items and all Case lens cases) are written for this app to practise the book's concepts, and the app labels them.
+Study content comes only from the book, except the death years of Bandura (2021) and Mischel (2018), which are marked `diedOutside: true` and labelled in the app. Items marked `original: true` in the data (some drill items, all Case lens cases and all applied questions) are written for this app to practise the book's concepts, and the app labels them.
 
 ## Adding the next chapter
 

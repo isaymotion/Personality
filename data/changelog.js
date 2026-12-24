@@ -4,6 +4,16 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.23.0',
+    date: '2026-12-24',
+    title: 'Applied questions: which theorist?',
+    items: [
+      { type: 'feature', text: 'Quiz has a new Applied set: 72 questions that ask you to tell the theories apart. You read an idea or a short situation and choose the theorist, or the explanation, that fits. The situations are original practice, made up for this app; the answers and explanations follow the book.', href: '#/quiz/applied' },
+      { type: 'feature', text: 'Exam mode: choose Chapter questions, Applied questions or Both. Applied and mixed exams keep their own best scores, so your saved scores stay as they are.', href: '#/exam' },
+      { type: 'update', text: 'Exam mode: the number of available questions now follows the chapters you tick.' }
+    ]
+  },
+  {
     version: '1.22.1',
     date: '2026-12-24',
     title: 'Fairer quizzes',

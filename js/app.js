@@ -1067,6 +1067,20 @@
     chs.forEach(function (n) { (CH[n].quiz || []).forEach(function (q) { var k = 'ch' + n + '/' + q.id; if (onlyMissed && !ms[k]) return; out.push({ key: k, tag: 'Ch. ' + n + ' \u00b7 ' + q.tag, prompt: q.q, options: q.choices, answer: q.answer, why: q.why, sec: q.sec, ch: n, rawTag: q.tag }); }); });
     return shuffle(out);
   }
+  /* Applied questions (data/applied.js): original practice that compares theorists across chapters. Keys are 'ap/<id>',
+     apart from the chapter keys 'chN/<id>', so saved scores, statistics and weak areas of the chapter quizzes are not touched.
+     chs = chapters the reader picked: an item is used only when all four of its theorists are among them. */
+  var APPLIED = window.APPLIED || [], APPLIED_KIND = { who: 'Which theorist?', scene: 'Scenario', lens: 'Whose explanation?' };
+  function appliedItems(chs, onlyMissed) {
+    var out = [], ms = mistakes();
+    APPLIED.forEach(function (q) {
+      var k = 'ap/' + q.id;
+      if (onlyMissed && !ms[k]) return;
+      if (chs && q.chs.some(function (n) { return chs.indexOf(n) < 0; })) return;
+      out.push({ key: k, tag: 'Original practice \u00b7 ' + APPLIED_KIND[q.kind], prompt: q.q, options: q.choices, answer: q.answer, why: '**' + q.tag + '.** ' + q.why, sec: q.sec, ch: q.ch, rawTag: 'Applied practice', applied: true });
+    });
+    return shuffle(out);
+  }
   function findDrill(n, id) { var ds = CH[n].drills || []; for (var i = 0; i < ds.length; i++) if (ds[i].id === id) return ds[i]; return null; }
   function drillItems(n, dr) {
     if (dr.from === 'match') {
@@ -1250,13 +1264,21 @@
   /* ===== Quiz (mixed) ===== */
   VIEWS.quiz = function (mode) {
     var rc = readyChapters(), b = bestOf('quiz', 'mixed');
-    return head(mode === 'missed' ? 'Missed questions' : 'Quiz', mode === 'missed' ? 'Questions you got wrong; a right answer clears them.' : 'Board-style questions from every chapter added so far' + (b != null ? ' \u00b7 best ' + b + '%' : '') + '. For one chapter, open the chapter\u2019s Quiz tool.') +
-      '<div class="filters"><a class="filter" href="#/quiz" aria-pressed="' + (mode !== 'missed') + '">All questions</a><a class="filter" href="#/quiz/missed" aria-pressed="' + (mode === 'missed') + '">Missed only (' + Object.keys(mistakes()).length + ')</a></div>' +
+    var ab = bestOf('quiz', 'applied');
+    return head(mode === 'missed' ? 'Missed questions' : mode === 'applied' ? 'Applied questions' : 'Quiz', mode === 'applied' ? 'Tell the theories apart: ' + APPLIED.length + ' original practice questions that compare theorists across chapters, 20 at a time, new ones first' + (ab != null ? ' \u00b7 best ' + ab + '%' : '') + '. The situations are made up for practice; the answers and explanations follow the book.' : mode === 'missed' ? 'Questions you got wrong; a right answer clears them.' : 'Board-style questions from every chapter added so far' + (b != null ? ' \u00b7 best ' + b + '%' : '') + '. For one chapter, open the chapter\u2019s Quiz tool.') +
+      '<div class="filters"><a class="filter" href="#/quiz" aria-pressed="' + (mode !== 'missed' && mode !== 'applied') + '">Chapter questions</a><a class="filter" href="#/quiz/applied" aria-pressed="' + (mode === 'applied') + '">Applied (' + APPLIED.length + ')</a><a class="filter" href="#/quiz/missed" aria-pressed="' + (mode === 'missed') + '">Missed only (' + Object.keys(mistakes()).length + ')</a></div>' +
       '<div id="runner"></div>' + (rc.length ? '' : '') + '</div>';
   };
   AFTER.quiz = function (mode) {
     var chs = readyChapters().map(function (c) { return c.n; });
+    if (mode === 'applied') {
+      var st = store.get('stats', {}) || {}, ai = appliedItems(null);
+      ai = ai.filter(function (x) { return !st[x.key]; }).concat(ai.filter(function (x) { return !!st[x.key]; }));   // questions not answered yet come first
+      startRunner(ai.slice(0, 20), { kind: 'quiz', id: 'applied', title: 'Applied questions' });
+      return;
+    }
     var items = quizItems(chs, mode === 'missed');
+    if (mode === 'missed') items = shuffle(items.concat(appliedItems(null, true)));
     startRunner(mode === 'missed' ? items : items.slice(0, 20), { kind: 'quiz', id: mode === 'missed' ? 'missed' : 'mixed', title: mode === 'missed' ? 'Missed questions' : 'Mixed quiz', emptyText: 'No missed questions. Nice.' });
   };
 
@@ -1412,7 +1434,7 @@
     window.PTT_TOOLS({
       VIEWS: VIEWS, AFTER: AFTER, TITLES: TITLES, CH_VIEW: CH_VIEW, CH_TABS: CH_TABS, NAV: NAV, ICONS: ICONS, SEARCH_INDEX: SEARCH_INDEX, EXT: EXT,
       BOOK: BOOK, CH: CH, store: store, main: main, esc: esc, richText: richText, plainText: plainText, head: head, crumb: crumb, icon: icon, meter: meter,
-      plural: plural, shuffle: shuffle, has: has, readyChapters: readyChapters, chMeta: chMeta, quizItems: quizItems, bestOf: bestOf, saveBest: saveBest,
+      plural: plural, shuffle: shuffle, has: has, readyChapters: readyChapters, chMeta: chMeta, quizItems: quizItems, appliedItems: appliedItems, bestOf: bestOf, saveBest: saveBest,
       chProgress: chProgress, allCards: allCards, cardStatus: cardStatus, dueCount: dueCount, isRead: isRead, today: today, mistakes: mistakes,
       addMistake: addMistake, clearMistake: clearMistake, originalTag: originalTag, lookupTerm: lookupTerm, diagramBlock: diagramBlock, alikeBlock: alikeBlock,
       theoristCard: theoristCard, parts: parts, route: route, missingView: missingView, reduceMotion: reduceMotion, RATING: RATING,

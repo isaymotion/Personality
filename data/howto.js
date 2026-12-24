@@ -45,12 +45,14 @@ window.HOWTO = {
       ]
     },
     {
-      id: 'exam', title: 'Test yourself', summary: 'Quizzes, timed exams and what you missed',
+      id: 'exam', title: 'Test yourself', summary: 'Quizzes, applied questions and timed exams',
       body: [
         '**Quiz** in the menu gives you board-style questions from every chapter, explained as you go. **Missed only** repeats the ones you got wrong.',
-        'For something closer to the real thing, open **Exam mode** from Home. You choose the chapters and the number of questions, and see your score only after you submit.'
+        '**Applied** asks you to tell the theories apart: a short description or a made-up situation, and four theorists to choose from. These are original practice questions, best once you have read several chapters.',
+        'For something closer to the real thing, open **Exam mode** from Home. You choose the chapters, the type of questions (**Chapter**, **Applied** or **Both**) and how many, and see your score only after you submit.'
       ],
       tour: [
+        { at: '#/quiz', target: 'main a[href="#/quiz/applied"]', title: 'Tell the theories apart', text: 'Practice questions that compare theorists. New ones come first, 20 at a time.' },
         { at: '#/quiz', target: 'main a[href="#/quiz/missed"]', title: 'Go back to what you missed', text: 'Questions you get wrong are kept here, so you can try them again.' },
         { home: true, target: 'main a[href="#/exam"]', title: 'Take a timed exam', text: 'A mixed exam with no answers until you submit, then a breakdown by chapter and topic.' }
       ]
