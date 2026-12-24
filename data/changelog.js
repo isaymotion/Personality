@@ -12,6 +12,16 @@ window.APP_CHANGELOG = [
     ]
   },
   {
+    version: '1.21.2',
+    date: '2026-12-24',
+    title: 'Small display fixes',
+    items: [
+      { type: 'correction', text: 'Display panel (Aa): the Done button is back at the top right, beside the title.' },
+      { type: 'correction', text: 'Progress: the percentages under Weak areas no longer spill out of their badges on phones.' },
+      { type: 'correction', text: 'Computers: the / shortcut hint in the search box can be read again.' }
+    ]
+  },
+  {
     version: '1.21.1',
     date: '2026-12-23',
     title: 'Death years for Bandura and Mischel',

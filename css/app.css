@@ -439,6 +439,7 @@ ul.tight{margin:0;padding-left:1.1em}
 .rate__b--3{border-color:color-mix(in srgb,var(--good) 60%,var(--rule))}.rate__b--4{border-color:color-mix(in srgb,var(--t-b) 60%,var(--rule))}
 .kbd-help{margin-top:14px;font-size:.8rem;color:var(--ink-3)}
 kbd{font:600 .75rem/1 var(--sans);border:1px solid var(--rule);border-radius:4px;padding:2px 6px;background:var(--surface)}
+kbd.search__kbd{background:transparent;border-color:rgba(255,255,255,.25)}
 @media (hover:none){.kbd-help{display:none}}
 /* question runner */
 .q-card,.result-card{background:var(--surface);border:1px solid var(--rule);border-top:6px solid var(--t-b);border-radius:var(--r-lg);padding:clamp(18px,3.5vw,30px)}
@@ -543,7 +544,7 @@ button.chip[aria-pressed="false"]{opacity:.55}
 .note-row .eyebrow{margin:0}
 .note-card{margin-bottom:10px;padding:16px 18px}.note-card .field{margin:6px 0 0}
 .pre{white-space:pre-wrap;margin:6px 0 0}
-.badge--low{background:var(--bad);color:#fff}
+.badge--low{flex:none;background:var(--bad);color:#fff}
 /* listen bar */
 .listenbar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:75;display:flex;align-items:center;gap:12px;width:min(560px,calc(100vw - 20px));padding:8px 10px 8px 16px;border-radius:18px;background:var(--ink);color:var(--paper);box-shadow:0 10px 30px -12px rgba(0,0,0,.5)}
 .listenbar[hidden]{display:none}
@@ -603,7 +604,7 @@ body.listening .main,body.listening main{padding-bottom:90px}
 .plan th[scope="row"]{font-weight:600}
 .today--2 .today__card{border-left-color:var(--t-d)}.today--2 .today__card+.today__card{border-left-color:var(--t-a)}
 /* one-page summary */
-.sheet__head{display:block}.sheet__head h1{margin:0 0 4px}.sheet__head p{margin:0 0 4px}
+header.sheet__head{display:block}header.sheet__head h1{margin:0 0 4px}header.sheet__head p{margin:0 0 4px}
 .sheet__cols{margin-top:14px}
 .sheet h2{font:700 1.05rem/1.3 var(--sans);margin:18px 0 6px;padding-bottom:4px;border-bottom:2px solid var(--t-a)}
 .sheet ol{padding-left:1.9em;margin:0}.sheet ul{padding-left:1.2em;margin:0}.sheet li{margin:0 0 6px}
