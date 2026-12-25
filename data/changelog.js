@@ -4,6 +4,16 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '1.24.0',
+    date: '2026-12-25',
+    title: 'Listen with a natural voice',
+    items: [
+      { type: 'feature', text: 'Listen has a new player: pause, go back a little, skip from section to section, or tap the section name to choose another one. It keeps reading while you look at other pages.', href: '#/ch/1' },
+      { type: 'feature', text: 'Two voices: your device\u2019s own voice, which works offline, or Isabella, a natural British voice that needs internet. Choose in the menu under Read-aloud voice.' },
+      { type: 'feature', text: 'High-yield pages have a Listen button too.', href: '#/ch/1/hy' }
+    ]
+  },
+  {
     version: '1.23.0',
     date: '2026-12-24',
     title: 'Applied questions: which theorist?',

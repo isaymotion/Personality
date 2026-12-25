@@ -612,7 +612,7 @@ header.sheet__head{display:block}header.sheet__head h1{margin:0 0 4px}header.she
 .sheet__foot{margin-top:22px;padding-top:10px;border-top:1px solid var(--rule);font-size:.8rem;color:var(--ink-3)}
 @media (min-width:900px){.sheet__cols{columns:2;column-gap:32px}.sheet__cols section{break-inside:avoid}.sheet__cols section:first-child{break-inside:auto}.sheet__cols h2:first-child{margin-top:0}}
 /* presenter */
-body.presenting .topbar,body.presenting .sidenav,body.presenting .tabbar,body.presenting .listenbar,body.presenting .site-foot,body.presenting footer{display:none !important}
+body.presenting .topbar,body.presenting .sidenav,body.presenting .tabbar,body.presenting .listenbar,body.presenting .iv-bar,body.presenting .site-foot,body.presenting footer{display:none !important}
 body.presenting{overflow:hidden}
 .deck{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);outline:0}
 .deck__slide{flex:1;min-height:0;overflow:auto;padding:clamp(20px,5vw,72px) clamp(20px,7vw,110px) 16px;font-size:clamp(1.05rem,2.1vw,1.75rem);line-height:1.45}

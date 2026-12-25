@@ -17,7 +17,7 @@ window.HOWTO = {
         { quick: true, home: true, target: ['.tabbar [data-tab="chapters"]', { sel: ['#sidenav a[href="#/chapters"]'] }], title: 'Pick a chapter', text: 'All 19 chapters are here, with your progress in each one.' },
         { quick: true, at: '#/ch/1', target: 'main .toolbar', title: 'Everything for one chapter', text: 'Read the summary, then test yourself with flashcards and a quiz. Slide this row sideways for more.' },
         { at: '#/ch/1', target: ['main .jump summary', 'main .jumpnav--side', { sel: 'main .card--intro', text: 'Just below this summary, the Jump to a section box takes you straight to the part you need.' }], title: 'Jump to a section', text: 'Go straight to the part you need instead of scrolling.' },
-        { at: '#/ch/1', target: 'main [data-listen-ch]', title: 'Listen instead', text: 'Your device reads the chapter to you. Present and Summary sheet are beside it.' }
+        { at: '#/ch/1', target: 'main [data-listen-ch]', title: 'Listen instead', text: 'The chapter is read to you, section by section. Tap Voice in the player to choose the voice and speed. Present and Summary sheet are beside it.' }
       ]
     },
     {

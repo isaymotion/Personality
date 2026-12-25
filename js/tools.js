@@ -81,9 +81,10 @@ window.PTT_TOOLS = function (A) {
 
   /* ===== Reading view extras: bookmark, note, listen; chapter action bar; deep link to a section ===== */
   var TTS = 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
+  var VO = window.PTT_LISTEN ? window.PTT_LISTEN(A) : null;   // shared player (js/listen.js); without it the older Listen bar below is used
   EXT.chActions = function (n) {
     return '<div class="ch-actions no-print">' +
-      (TTS ? '<button type="button" class="chipbtn" data-listen-ch="' + n + '">' + icon('speak', 'chipbtn__ico') + 'Listen</button>' : '') +
+      (TTS || VO ? '<button type="button" class="chipbtn" data-listen-ch="' + n + '"' + (VO ? VO.attr(n, 'read') : '') + '>' + icon('speak', 'chipbtn__ico') + '<span>' + (VO ? VO.label(n, 'read') : 'Listen') + '</span></button>' : '') +
       '<a class="chipbtn" href="#/present/' + n + '">' + icon('slides', 'chipbtn__ico') + 'Present</a>' +
       '<a class="chipbtn" href="#/sheet/' + n + '">' + icon('sheet', 'chipbtn__ico') + 'Summary sheet</a></div>';
   };
@@ -92,10 +93,15 @@ window.PTT_TOOLS = function (A) {
     return '<div class="sec-tools no-print">' +
       '<button type="button" class="chipbtn" data-mark="' + esc(k) + '" aria-pressed="' + marked + '">' + icon('bookmark', 'chipbtn__ico') + '<span>' + (marked ? 'Bookmarked' : 'Bookmark') + '</span></button>' +
       '<button type="button" class="chipbtn" data-note-toggle="' + esc(k) + '" aria-expanded="' + !!note + '">' + icon('pencil', 'chipbtn__ico') + (note ? 'Your note' : 'Add note') + '</button>' +
-      (TTS ? '<button type="button" class="chipbtn" data-listen-sec="' + n + '/' + esc(s.id) + '">' + icon('speak', 'chipbtn__ico') + 'Listen</button>' : '') + '</div>' +
+      (TTS || VO ? '<button type="button" class="chipbtn" data-listen-sec="' + n + '/' + esc(s.id) + '">' + icon('speak', 'chipbtn__ico') + 'Listen</button>' : '') + '</div>' +
       '<label class="field sec-note"' + (note ? '' : ' hidden') + '><span>Your note on this section (saved on this device)</span><textarea rows="3" data-note="' + esc(k) + '">' + esc(note) + '</textarea></label>';
   };
+  EXT.hyActions = function (n) {
+    return TTS || VO ? '<div class="ch-actions no-print"><button type="button" class="chipbtn" data-listen-hy="' + n + '"' + (VO ? VO.attr(n, 'high-yield') : '') + '>' + icon('speak', 'chipbtn__ico') + '<span>' + (VO ? VO.label(n, 'high-yield') : 'Listen') + '</span></button></div>' : '';
+  };
+  A.sidenav.addEventListener('click', function (e) { if (VO && e.target.closest('[data-more="voice"]')) setTimeout(VO.settings, 0); });
   EXT.afterCh = function (n, tab, id) {
+    if (VO) VO.mark();
     if (tab === 'read' && id) window.setTimeout(function () { var el = document.getElementById('sec-' + id); if (el) el.scrollIntoView({ block: 'start' }); }, 80);
   };
   main.addEventListener('click', function (e) {
@@ -186,13 +192,17 @@ window.PTT_TOOLS = function (A) {
     return { id: s.id, h: s.h, sent: sent };
   }
   function listenChapter(n, fromSec) {
-    var d = CH[n]; if (!d || !TTS) return;
+    var d = CH[n]; if (!d) return;
+    if (VO) { if (fromSec) VO.section(n, fromSec); else VO.toggle(n, 'read'); return; }
+    if (!TTS) return;
     var segs = d.sections.map(segFor), si = 0;
     if (fromSec) segs.forEach(function (g, i) { if (g.id === fromSec) si = i; });
     startListen({ n: n, label: 'Chapter ' + n, segs: segs, si: si, ki: 0 });
   }
   function listenHY(n) {
-    var d = CH[n]; if (!d || !TTS) return;
+    var d = CH[n]; if (!d) return;
+    if (VO) { VO.toggle(n, 'high-yield'); return; }
+    if (!TTS) return;
     startListen({ n: n, label: 'Chapter ' + n + ' high-yield', segs: d.hy.map(function (h, i) { return { id: null, h: (i + 1) + '. ' + h.t, sent: sentences(dot(h.t) + ' ' + plain(h.d)) }; }), si: 0, ki: 0 });
   }
   function voice() {
@@ -537,7 +547,7 @@ window.PTT_TOOLS = function (A) {
     ASPECTS.forEach(function (x) { size += ((d.profile || {})[x[0]] || '').length; });
     var trim = !!d.profile && size > SHEET_MAX;
     return '<div class="wrap page sheet"><p class="crumb no-print"><a href="#/ch/' + n + '">' + icon('back', 'crumb__ico') + 'Chapter ' + n + '</a></p>' +
-      '<p class="no-print"><button type="button" class="btn btn--solid" data-print>' + icon('sheet', 'chipbtn__ico') + 'Print or save as PDF</button>' + (TTS ? ' <button type="button" class="btn" data-listen-hy="' + n + '">' + icon('speak', 'chipbtn__ico') + 'Listen to high-yield</button>' : '') + '</p>' +
+      '<p class="no-print"><button type="button" class="btn btn--solid" data-print>' + icon('sheet', 'chipbtn__ico') + 'Print or save as PDF</button>' + (TTS || VO ? ' <button type="button" class="btn" data-listen-hy="' + n + '">' + icon('speak', 'chipbtn__ico') + 'Listen to high-yield</button>' : '') + '</p>' +
       (trim ? '<p class="no-print muted small">To stay on 2 pages, the printed copy of this chapter leaves out \u201cTheory at a glance\u201d.</p>' : '') +
       '<header class="sheet__head"><p class="eyebrow">' + esc(BOOK.title) + ', ' + esc(BOOK.edition) + ' \u00b7 pp. ' + esc(d.pages) + '</p><h1>Chapter ' + n + ': ' + esc(c.title) + '</h1>' + (d.theorist ? '<p>' + esc(d.theorist.name + ' (' + A.livesText(d.theorist) + ')' + (d.theorist.school ? ' \u00b7 ' + d.theorist.school : '')) + '</p>' + (A.livesNote(d.theorist) ? '<p class="muted small">' + esc(A.livesNote(d.theorist)) + '</p>' : '') : '') + '</header>' +
       '<div class="sheet__cols"><section><h2>High-yield</h2><ol class="sheet__hy">' + d.hy.map(function (h) { return '<li><strong>' + esc(dot(h.t)) + '</strong> ' + plainRich(h.d) + '</li>'; }).join('') + '</ol></section>' +

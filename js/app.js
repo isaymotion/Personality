@@ -496,6 +496,7 @@
     }
     html += '<div class="nav-group nav-group--more"><ul>' +
       '<li><button type="button" class="nav-item" data-more="display"><span class="nav-item__aa" aria-hidden="true">A<small>A</small></span><span>' + esc(t('more.display')) + '</span></button></li>' +
+      (window.IsabellaVoice ? '<li><button type="button" class="nav-item" data-more="voice">' + icon('speak') + '<span>' + esc(t('more.voice')) + '</span></button></li>' : '') +
       '<li><button type="button" class="nav-item" data-more="backup"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + esc(t('more.backup')) + '</span></button></li>' +
       '</ul></div>';
     document.getElementById('sidenav-body').innerHTML = html;
@@ -742,7 +743,7 @@
   var GLOSSARY = window.GLOSSARY || [];
   function nop() { return ''; }
   /* Hooks filled in by js/tools.js (study tools). Each returns an HTML string or nothing. */
-  var EXT = { verdict: nop, missedLink: nop, answered: nop, active: nop, sec: nop, chActions: nop, afterCh: nop, home: nop, compare: nop, theorist: nop, readEnd: nop };
+  var EXT = { verdict: nop, missedLink: nop, answered: nop, active: nop, sec: nop, chActions: nop, hyActions: nop, afterCh: nop, home: nop, compare: nop, theorist: nop, readEnd: nop };
   function readyChapters() { return BOOK.CHAPTERS.filter(function (c) { return c.status === 'ready' && CH[c.n]; }); }
   function chMeta(n) { n = +n; for (var i = 0; i < BOOK.CHAPTERS.length; i++) if (BOOK.CHAPTERS[i].n === n) return BOOK.CHAPTERS[i]; return null; }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); }
@@ -954,7 +955,7 @@
     }).join('') + '</dl>';
   };
   CH_VIEW.hy = function (n, d) {
-    return '<div class="hy">' + d.hy.map(function (h, i) { return '<div class="hy__item"><span class="hy__n">' + (i + 1) + '</span><div><h3>' + esc(h.t) + '</h3><p>' + richText(h.d) + '</p></div></div>'; }).join('') + '</div>';
+    return EXT.hyActions(n) + '<div class="hy">' + d.hy.map(function (h, i) { return '<div class="hy__item"><span class="hy__n">' + (i + 1) + '</span><div><h3>' + esc(h.t) + '</h3><p>' + richText(h.d) + '</p></div></div>'; }).join('') + '</div>';
   };
   CH_VIEW.alike = function (n, d) { return d.lookalikes.map(alikeBlock).join(''); };
   function alikeBlock(L) {
@@ -1432,7 +1433,7 @@
   /* ===== Study tools (js/tools.js): exam mode, progress, explain-it, presenter, notes, listen, summary sheet, plan ===== */
   if (typeof window.PTT_TOOLS === 'function') {
     window.PTT_TOOLS({
-      VIEWS: VIEWS, AFTER: AFTER, TITLES: TITLES, CH_VIEW: CH_VIEW, CH_TABS: CH_TABS, NAV: NAV, ICONS: ICONS, SEARCH_INDEX: SEARCH_INDEX, EXT: EXT,
+      VIEWS: VIEWS, AFTER: AFTER, TITLES: TITLES, CH_VIEW: CH_VIEW, CH_TABS: CH_TABS, NAV: NAV, ICONS: ICONS, sidenav: sidenav, SEARCH_INDEX: SEARCH_INDEX, EXT: EXT,
       BOOK: BOOK, CH: CH, store: store, main: main, esc: esc, richText: richText, plainText: plainText, head: head, crumb: crumb, icon: icon, meter: meter,
       plural: plural, shuffle: shuffle, has: has, readyChapters: readyChapters, chMeta: chMeta, quizItems: quizItems, appliedItems: appliedItems, bestOf: bestOf, saveBest: saveBest,
       chProgress: chProgress, allCards: allCards, cardStatus: cardStatus, dueCount: dueCount, isRead: isRead, today: today, mistakes: mistakes,
