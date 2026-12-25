@@ -19,7 +19,7 @@ Chapter-by-chapter study companion for Feist, Feist & Roberts' Theories of Perso
 - **Theorist** card (from Chapter 2): biography timeline and influences.
 - **Explain it**: open questions to answer aloud, with a model answer, a checklist of points and self-rating.
 - Under each section in Read: **Bookmark**, **Add note** and **Listen**. At the top of Read: **Listen**, **Present** (full-screen slides with discussion prompts, `#/present/N`) and **Summary sheet** (printable on 2 pages, `#/sheet/N`).
-- **Listen** (Read, High-yield and Summary sheet): the player and the Isabella clips live in the shared repo [isabella-voice](https://github.com/isaymotion/isabella-voice); `js/listen.js` only turns this app's content into text. The device voice is the default. Isabella is opt-in (menu > Read-aloud voice) and streams from the internet. After changing section or high-yield wording, re-record it; until then the device voice reads it. If the shared player cannot load, the older Listen bar in `js/tools.js` is used.
+- **Listen** (Read, High-yield and Summary sheet): the player and its tools live in the shared repo [isabella-voice](https://github.com/isaymotion/isabella-voice), the Isabella clips in [isabella-voice-personality](https://github.com/isaymotion/isabella-voice-personality); `js/listen.js` only turns this app's content into text. The device voice is the default. Isabella is opt-in (menu > Read-aloud voice) and streams from the internet. After changing section or high-yield wording, re-record it; until then the device voice reads it. If the shared player cannot load, the older Listen bar in `js/tools.js` is used.
 - A missed quiz or exam question links back to its section (`#/ch/N/read/<section id>`).
 
 **Across chapters** (they draw on every chapter)

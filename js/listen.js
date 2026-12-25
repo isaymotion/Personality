@@ -17,7 +17,7 @@ window.PTT_LISTEN = function (A) {
   }
   window.PTT_VOICE_TRACK = track;   // also used by the recording tool
   if (!V) return null;
-  V.init({ app: 'personality', get: A.store.get, set: A.store.set, tabbar: '.tabbar' });
+  V.init({ app: 'personality', audioBase: 'https://isaymotion.github.io/isabella-voice-personality/', get: A.store.get, set: A.store.set, tabbar: '.tabbar' });
   function label(key) { return cur.key !== key ? 'Listen' : cur.playing ? 'Pause' : 'Resume'; }
   function mark() {   // button words, and the outline round the section being read
     var bs = document.querySelectorAll('[data-voice-key]'), old = main.querySelector('.sec.is-speaking'), el;
